@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetQuest Arcade</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1b2845 0%, #274060 50%, #335c67 100%);
+      color: #fff;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 720px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 { font-size: 2.2rem; margin: 0 0 8px; }
+    p { opacity: 0.85; margin: 0 0 28px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    a.card {
+      display: block;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-radius: 20px;
+      padding: 26px 22px;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    a.card:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .emoji { font-size: 2.8rem; margin-bottom: 10px; }
+    .title { font-size: 1.35rem; font-weight: 700; margin-bottom: 6px; }
+    .desc { font-size: 0.92rem; opacity: 0.85; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎮 PetQuest 3D Arcade</h1>
+    <p>Pick a 3D browser game to play right away:</p>
+    <div class="cards">
+      <a class="card" href="./petquest-3d/">
+        <div class="emoji">🐾</div>
+        <div class="title">PetQuest 3D</div>
+        <div class="desc">Cozy 3D floating park island — bond with Buddy, Mochi &amp; Mr. Fluffles, complete daily quests, and unlock accessories.</div>
+      </a>
+      <a class="card" href="./havana-sprint/">
+        <div class="emoji">🌴</div>
+        <div class="title">Havana Sprint</div>
+        <div class="desc">Escape the 5-Year Plan! Dodge Waterfall bureaucrats, sliding Gantt charts, and rum barrels to catch the PetQuest plane.</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

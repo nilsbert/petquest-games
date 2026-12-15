@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Havana Sprint: Escape the 5-Year Plan!</title>
+<style>
+  :root {
+    --terracotta: #d94f30;
+    --turquoise: #1b9aaa;
+    --mustard: #f4b942;
+    --sticky: #fff066;
+    --cream: #fdf6e3;
+    --ink: #1f1a17;
+    --rum-green: #45e06f;
+    --stamp-red: #c91f28;
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1a120b;
+    font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    color: var(--ink);
+  }
+
+  #game-canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Retro Cuban Poster + Sticky Note HUD */
+  #hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    padding: 10px 14px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hud-card {
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    border-radius: 6px;
+    padding: 6px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 110px;
+  }
+
+  .hud-card.sticky-card {
+    background: var(--sticky);
+    transform: rotate(-0.8deg);
+  }
+
+  .hud-card.turq-card {
+    background: #d9f4f7;
+  }
+
+  .hud-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #5a4638;
+    margin-bottom: 3px;
+  }
+
+  .hud-value {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+
+  .hud-progress-wrap {
+    flex: 1.5;
+    min-width: 200px;
+  }
+
+  .meter-track {
+    position: relative;
+    height: 16px;
+    background: #e5d8bd;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.08s linear;
+  }
+
+  #dist-fill {
+    background: linear-gradient(90deg, var(--terracotta), var(--mustard), var(--turquoise));
+  }
+
+  #drunk-fill {
+    background: linear-gradient(90deg, #52b788, #f4b942, #e63946);
+  }
+
+  #dash-fill {
+    background: linear-gradient(90deg, #f4b942, #ffea00);
+  }
+
+  .zone-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    font-weight: 800;
+    margin-top: 2px;
+    color: #4b3a2e;
+  }
+
+  .dash-ready {
+    animation: pulseReady 0.6s infinite alternate;
+  }
+
+  @keyframes pulseReady {
+    from { box-shadow: 4px 4px 0 var(--ink), 0 0 0 rgba(255, 240, 102, 0.4); }
+    to   { box-shadow: 4px 4px 0 var(--ink), 0 0 14px rgba(255, 230, 0, 0.95); }
+  }
+
+  #mute-btn {
+    pointer-events: auto;
+    cursor: pointer;
+    background: var(--mustard);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s;
+  }
+  #mute-btn:hover { transform: translate(-1px, -1px); }
+  #mute-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+
+  #wind-banner {
+    align-self: center;
+    background: var(--terracotta);
+    color: var(--cream);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    display: none;
+    animation: shakeBanner 0.25s infinite alternate;
+  }
+
+  @keyframes shakeBanner {
+    from { transform: translateX(-4px) rotate(-1deg); }
+    to   { transform: translateX(4px) rotate(1deg); }
+  }
+
+  #zone-banner {
+    position: fixed;
+    top: 95px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--turquoise);
+    color: var(--cream);
+    border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    padding: 8px 22px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1.2px;
+    z-index: 11;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    text-transform: uppercase;
+  }
+
+  /* 3D-Projected Comic Speech Bubbles */
+  #bubble-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 9;
+  }
+
+  .speech-bubble {
+    position: absolute;
+    max-width: 210px;
+    background: var(--sticky);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    transform: translate(-50%, -100%);
+    transition: opacity 0.2s;
+    text-align: center;
+  }
+
+  .speech-bubble.bureaucrat {
+    background: #ffd6d6;
+    border-color: var(--stamp-red);
+    color: #5c090e;
+  }
+
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 8px 6px 0 6px;
+    border-style: solid;
+    border-color: var(--ink) transparent transparent transparent;
+  }
+
+  /* Overlay Screens (Start, Win, Lose) */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 14, 10, 0.58);
+    backdrop-filter: blur(3px);
+    z-index: 20;
+    padding: 16px;
+  }
+
+  .poster-card {
+    position: relative;
+    max-width: 580px;
+    width: 100%;
+    background: var(--cream);
+    border: 5px solid var(--ink);
+    box-shadow: 10px 10px 0 var(--ink);
+    border-radius: 10px;
+    padding: 26px 28px;
+    text-align: center;
+    background-image:
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 18px,
+        rgba(244, 185, 66, 0.08) 18px,
+        rgba(244, 185, 66, 0.08) 36px
+      );
+  }
+
+  .poster-ribbon {
+    display: inline-block;
+    background: var(--terracotta);
+    color: var(--cream);
+    border: 3px solid var(--ink);
+    padding: 4px 14px;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    transform: rotate(-1.5deg);
+    margin-bottom: 10px;
+  }
+
+  .poster-title {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.02;
+    margin: 4px 0 10px;
+    color: var(--ink);
+    text-shadow: 3px 3px 0 var(--mustard);
+    text-transform: uppercase;
+  }
+
+  .briefing-box {
+    background: var(--sticky);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 12px 16px;
+    margin: 12px 0 16px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    transform: rotate(0.6deg);
+    text-align: left;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .ctrl-pill {
+    background: #f2e5c8;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    padding: 6px 9px;
+  }
+
+  .ctrl-key {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    margin-right: 4px;
+  }
+
+  .action-btn {
+    cursor: pointer;
+    background: var(--turquoise);
+    color: var(--cream);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 13px 34px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 24px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 8px;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  .action-btn:hover {
+    background: #178694;
+    transform: translate(-2px, -2px);
+  }
+  .action-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .action-btn.retry {
+    background: var(--terracotta);
+  }
+  .action-btn.retry:hover {
+    background: #bf4125;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+
+  .stat-box {
+    background: #f5ebd4;
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px;
+  }
+
+  .stat-box .s-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #5b493c;
+    text-transform: uppercase;
+  }
+
+  .stat-box .s-val {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  .rank-badge {
+    display: inline-block;
+    background: var(--mustard);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 6px 16px;
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 20px;
+    margin-bottom: 16px;
+    transform: rotate(-1.2deg);
+  }
+
+  .rubber-stamp {
+    display: inline-block;
+    border: 4px solid var(--stamp-red);
+    color: var(--stamp-red);
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 22px;
+    padding: 5px 14px;
+    transform: rotate(-6deg);
+    margin: 6px 0 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .controls-hint-footer {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(31, 26, 23, 0.78);
+    color: var(--cream);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- 3D Projected Speech Bubbles -->
+<div id="bubble-layer"></div>
+
+<!-- Zone Transition Toast -->
+<div id="zone-banner">ZONE 1: THE RUM FACTORY</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-bar">
+    <div class="hud-card hud-progress-wrap">
+      <div class="hud-label">✈️ Escape to Havana Airport (<span id="dist-text">0m / 300m</span>)</div>
+      <div class="meter-track"><div class="meter-fill" id="dist-fill"></div></div>
+      <div class="zone-ticks"><span>Rum Factory</span><span>Stormy Havana</span><span>Runway ✈️</span></div>
+    </div>
+
+    <div class="hud-card sticky-card">
+      <div class="hud-label">⏰ PI Planning In</div>
+      <div class="hud-value" id="timer-text">90.0s</div>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-label">🍾 Drunkness (<span id="drunk-pct">55%</span>)</div>
+      <div class="meter-track"><div class="meter-fill" id="drunk-fill" style="width:55%"></div></div>
+    </div>
+
+    <div class="hud-card" id="dash-card">
+      <div class="hud-label">⚡ Agile Pivot Dash <span id="dash-status">(50%)</span></div>
+      <div class="meter-track"><div class="meter-fill" id="dash-fill" style="width:50%"></div></div>
+    </div>
+
+    <div class="hud-card turq-card">
+      <div class="hud-label">📋 Stamps Left</div>
+      <div class="hud-value" id="stamps-text">5 / 5</div>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-label">⭐ Score</div>
+      <div class="hud-value" id="score-text">0</div>
+    </div>
+
+    <button id="mute-btn" title="Toggle Sound (M)">🔊 SOUND</button>
+  </div>
+  <div id="wind-banner">🌪️ HURRICANE WIND GUST! STEER INTO THE STORM!</div>
+</div>
+
+<div class="controls-hint-footer" id="footer-hint">
+  WASD / Arrows: Move &nbsp;|&nbsp; Space: Jump &nbsp;|&nbsp; Shift (or Air-Space): Agile Pivot Dash &nbsp;|&nbsp; M: Mute
+</div>
+
+<!-- Start Screen -->
+<div class="overlay-screen" id="start-screen">
+  <div class="poster-card">
+    <div class="poster-ribbon">PetQuest Emergency Evacuation</div>
+    <h1 class="poster-title">Havana Sprint:<br>Escape the 5-Year Plan!</h1>
+    <div class="briefing-box">
+      1. A tropical storm stranded 3 PetQuest Agile Coaches inside a Havana Rum Factory — and you're already <b>55% tipsy</b>!<br>
+      2. Havana runs on rigid <b>2026–2031 Waterfall Plans</b> with zero sprints allowed.<br>
+      3. Lead your stumbling 3-coach conga squad <b>300m</b> to the charter plane before PI Planning starts in <b>90 seconds</b>!
+    </div>
+    <div class="controls-grid">
+      <div class="ctrl-pill"><span class="ctrl-key">WASD</span> / <span class="ctrl-key">Arrows</span> Steer Squad</div>
+      <div class="ctrl-pill"><span class="ctrl-key">Space</span> Jump Red Tape</div>
+      <div class="ctrl-pill"><span class="ctrl-key">Shift</span> Agile Pivot Dash (Smash!)</div>
+      <div class="ctrl-pill"><span class="ctrl-key">☕</span> Cafecito sobers up &nbsp; <span class="ctrl-key">🍾</span> Rum = +Score/Wobble</div>
+    </div>
+    <button class="action-btn" id="start-btn">START ESCAPE</button>
+  </div>
+</div>
+
+<!-- Win Screen -->
+<div class="overlay-screen" id="win-screen" style="display:none;">
+  <div class="poster-card">
+    <div class="poster-ribbon" style="background:var(--turquoise);">Wheels Up!</div>
+    <h1 class="poster-title">Escaped to PI Planning!</h1>
+    <div class="rank-badge" id="win-rank">Certified Rum Master</div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="s-label">Escape Time</div><div class="s-val" id="win-time">0.0s</div></div>
+      <div class="stat-box"><div class="s-label">Final Score</div><div class="s-val" id="win-score">0</div></div>
+      <div class="stat-box"><div class="s-label">Sticky Notes</div><div class="s-val" id="win-stickies">0</div></div>
+      <div class="stat-box"><div class="s-label">Rum / Cafecitos</div><div class="s-val" id="win-drinks">0 / 0</div></div>
+    </div>
+    <button class="action-btn" id="play-again-btn">PLAY AGAIN</button>
+  </div>
+</div>
+
+<!-- Lose Screen -->
+<div class="overlay-screen" id="lose-screen" style="display:none;">
+  <div class="poster-card">
+    <div class="poster-ribbon" style="background:var(--stamp-red);">Bureaucracy Prevails</div>
+    <h1 class="poster-title">Caught by the 5-Year Planning Committee!</h1>
+    <div class="rubber-stamp">APPROVED IN 5 YEARS</div>
+    <div class="briefing-box" id="lose-reason">
+      You are now assigned to a 2026–2031 Gantt Chart. No stand-ups, no retros, and no Wi-Fi until Q4 2031!
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="s-label">Distance Reached</div><div class="s-val" id="lose-dist">0m</div></div>
+      <div class="stat-box"><div class="s-label">Score</div><div class="s-val" id="lose-score">0</div></div>
+    </div>
+    <button class="action-btn retry" id="retry-btn">INSTANT RETRY</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ============================================================================
+   1. PROCEDURAL WEB AUDIO ENGINE
+   ============================================================================ */
+class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    this.musicTimer = null;
+    this.step = 0;
+    this.tempoFactor = 1.0;
+    this.playingMusic = false;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  setMuted(m) {
+    this.muted = m;
+    if (m) this.stopMusic();
+    else if (this.ctx) this.startMusic();
+  }
+
+  startMusic() {
+    if (this.muted || this.playingMusic || !this.ctx) return;
+    this.playingMusic = true;
+    const clavePattern = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0];
+    const marimbaNotes = [523.25, 0, 659.25, 587.33, 523.25, 0, 783.99, 659.25, 587.33, 0, 659.25, 523.25, 440, 0, 493.88, 523.25];
+    const tick = () => {
+      if (!this.playingMusic || this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const idx = this.step % 16;
+      if (clavePattern[idx]) this._clave(now);
+      const note = marimbaNotes[idx];
+      if (note) this._marimba(now, note * (this.step % 32 >= 16 ? 1.0 : 1.0));
+      if (idx % 4 === 0) this._bass(now, idx === 0 || idx === 8 ? 130.81 : 164.81);
+      this.step++;
+      const intervalMs = Math.round(145 / this.tempoFactor);
+      this.musicTimer = setTimeout(tick, intervalMs);
+    };
+    tick();
+  }
+
+  stopMusic() {
+    this.playingMusic = false;
+    if (this.musicTimer) {
+      clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
+  _clave(t) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1650, t);
+    osc.frequency.exponentialRampToValueAtTime(1250, t + 0.045);
+    gain.gain.setValueAtTime(0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.055);
+  }
+
+  _marimba(t, freq) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.065, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.17);
+  }
+
+  _bass(t, freq) {
+    if (this.muted || !this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(0.09, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.23);
+  }
+
+  playJump() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240, t);
+    osc.frequency.exponentialRampToValueAtTime(590, t + 0.16);
+    gain.gain.setValueAtTime(0.14, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.19);
+  }
+
+  playHiccup() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(760, t + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.11);
+    gain.gain.setValueAtTime(0.11, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.13);
+  }
+
+  playDash() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [440, 554.37, 659.25, 880].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, t + i * 0.03);
+      gain.gain.setValueAtTime(0.07, t + i * 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25 + i * 0.03);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t + i * 0.03);
+      osc.stop(t + 0.3 + i * 0.03);
+    });
+  }
+
+  playSmash() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    this._noiseBurst(t, 0.18, 900, 0.18);
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(980, t + 0.14);
+    gain.gain.setValueAtTime(0.09, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.17);
+  }
+
+  playCrash() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.24);
+    gain.gain.setValueAtTime(0.22, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.27);
+    this._noiseBurst(t, 0.16, 450, 0.16);
+  }
+
+  playStamp() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(110, t);
+    osc.frequency.exponentialRampToValueAtTime(48, t + 0.2);
+    gain.gain.setValueAtTime(0.2, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.23);
+  }
+
+  playEspresso() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t + i * 0.05);
+      gain.gain.setValueAtTime(0.11, t + i * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.14);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t + i * 0.05);
+      osc.stop(t + i * 0.05 + 0.15);
+    });
+  }
+
+  playRum() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [280, 360, 310, 440].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t + i * 0.055);
+      gain.gain.setValueAtTime(0.11, t + i * 0.055);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.08);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t + i * 0.055);
+      osc.stop(t + i * 0.055 + 0.09);
+    });
+  }
+
+  playStickyNote() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(720, t);
+    osc.frequency.exponentialRampToValueAtTime(1120, t + 0.08);
+    gain.gain.setValueAtTime(0.11, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(gain).connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
+  }
+
+  playWind() {
+    if (this.muted || !this.ctx) return;
+    this._noiseBurst(this.ctx.currentTime, 0.65, 650, 0.09);
+  }
+
+  playVictory() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+    const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+    notes.forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t + times[i]);
+      gain.gain.setValueAtTime(0.15, t + times[i]);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + times[i] + 0.28);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t + times[i]);
+      osc.stop(t + times[i] + 0.3);
+    });
+  }
+
+  playLose() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    [392, 369.99, 349.23, 311.13].forEach((f, i) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, t + i * 0.22);
+      gain.gain.setValueAtTime(0.11, t + i * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.22 + 0.24);
+      osc.connect(gain).connect(this.ctx.destination);
+      osc.start(t + i * 0.22);
+      osc.stop(t + i * 0.22 + 0.25);
+    });
+  }
+
+  _noiseBurst(t, dur, filterFreq, vol) {
+    if (this.muted || !this.ctx) return;
+    const sr = this.ctx.sampleRate;
+    const buf = this.ctx.createBuffer(1, Math.floor(sr * dur), sr);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = filterFreq;
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filter).connect(gain).connect(this.ctx.destination);
+    src.start(t);
+  }
+}
+
+const audio = new AudioEngine();
+
+/* ============================================================================
+   2. PROCEDURAL CANVAS TEXTURES
+   ============================================================================ */
+function makeCanvasTex(w, h, drawFn) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeHawaiianTexture(bg, flower1, flower2) {
+  return makeCanvasTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 37) % w;
+      const y = (i * 53) % h;
+      ctx.fillStyle = i % 2 === 0 ? flower1 : flower2;
+      for (let p = 0; p < 5; p++) {
+        const a = (p / 5) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff066';
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+}
+
+function makeSignTexture(title, subtitle, bg, borderCol, textCol) {
+  return makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 14;
+    ctx.strokeRect(10, 10, w - 20, h - 20);
+    ctx.fillStyle = textCol;
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 44px Impact, Arial Black, sans-serif';
+    ctx.fillText(title, w / 2, h / 2 - 14);
+    ctx.font = 'bold 28px Trebuchet MS, sans-serif';
+    ctx.fillText(subtitle, w / 2, h / 2 + 42);
+  });
+}
+
+function makeGanttTexture(label) {
+  return makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#fdf6e3';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#1f1a17';
+    ctx.lineWidth = 12;
+    ctx.strokeRect(6, 6, w - 12, h - 12);
+    // Header bar
+    ctx.fillStyle = '#c91f28';
+    ctx.fillRect(14, 14, w - 28, 56);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 27px Impact, Arial Black, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, w / 2, 52);
+    // Gantt grid & bars
+    ctx.strokeStyle = '#d3c5a8';
+    ctx.lineWidth = 2;
+    for (let x = 40; x < w - 20; x += 65) {
+      ctx.beginPath(); ctx.moveTo(x, 76); ctx.lineTo(x, h - 20); ctx.stroke();
+    }
+    const bars = [
+      { x: 35, y: 92, bw: 160, c: '#1b9aaa' },
+      { x: 140, y: 132, bw: 185, c: '#d94f30' },
+      { x: 260, y: 172, bw: 195, c: '#f4b942' },
+      { x: 340, y: 210, bw: 130, c: '#5b493c' },
+    ];
+    bars.forEach(b => {
+      ctx.fillStyle = b.c;
+      ctx.fillRect(b.x, b.y, b.bw, 24);
+      ctx.strokeStyle = '#1f1a17';
+      ctx.strokeRect(b.x, b.y, b.bw, 24);
+    });
+  });
+}
+
+function makeRedTapeTexture() {
+  return makeCanvasTex(512, 160, (ctx, w, h) => {
+    ctx.fillStyle = '#fdf6e3';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#c91f28';
+    for (let x = -h; x < w + h; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0); ctx.lineTo(x + 24, 0);
+      ctx.lineTo(x + 24 - h, h); ctx.lineTo(x - h, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#1f1a17';
+    ctx.fillRect(60, 44, w - 120, 72);
+    ctx.fillStyle = '#fff066';
+    ctx.font = 'bold 34px Impact, Arial Black, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('RED TAPE — FORM 42-B', w / 2, 92);
+  });
+}
+
+function makeConveyorTexture() {
+  const tex = makeCanvasTex(128, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#2d2926';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#f4b942';
+    for (let y = 0; y < h; y += 32) {
+      ctx.fillRect(8, y, w - 16, 10);
+    }
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 3);
+  return tex;
+}
+
+function makeWoodFloorTexture() {
+  const tex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#5c3a21';
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 32) {
+      ctx.fillStyle = y % 64 === 0 ? '#6a4326' : '#52331c';
+      ctx.fillRect(0, y, w, 30);
+      ctx.fillStyle = '#331d0e';
+      ctx.fillRect(0, y + 30, w, 2);
+    }
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 24);
+  return tex;
+}
+
+/* ============================================================================
+   3. SCENE, RENDERER & CAMERA SETUP
+   ============================================================================ */
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2b1709);
+scene.fog = new THREE.Fog(0x2b1709, 25, 95);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 220);
+camera.position.set(0, 5.2, 10);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const hemiLight = new THREE.HemisphereLight(0xffd08a, 0x3b2210, 1.15);
+scene.add(hemiLight);
+
+const dirLight = new THREE.DirectionalLight(0xffcf87, 1.35);
+dirLight.position.set(12, 22, 12);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+dirLight.shadow.camera.near = 2;
+dirLight.shadow.camera.far = 90;
+const dCam = 24;
+dirLight.shadow.camera.left = -dCam;
+dirLight.shadow.camera.right = dCam;
+dirLight.shadow.camera.top = dCam;
+dirLight.shadow.camera.bottom = -dCam;
+scene.add(dirLight);
+scene.add(dirLight.target);
+
+const factoryPointLight = new THREE.PointLight(0xff9838, 3.0, 50);
+factoryPointLight.position.set(0, 7, -30);
+scene.add(factoryPointLight);
+
+/* ============================================================================
+   4. GAME STATE & CONSTANTS
+   ============================================================================ */
+const COURSE_LENGTH = 300;
+const LANE_HALF_WIDTH = 7.4;
+
+const state = {
+  mode: 'start', // 'start' | 'playing' | 'win' | 'lose'
+  timeLeft: 90.0,
+  elapsed: 0,
+  score: 0,
+  drunkness: 55,
+  dashCharge: 50,
+  stamps: 5,
+  invulnTimer: 0,
+  dashTimer: 0,
+  speedBoostTimer: 0,
+  stickiesCollected: 0,
+  rumConsumed: 0,
+  cafecitosSipped: 0,
+  currentZone: 1,
+  windActive: false,
+  windDir: 1,
+  windTimer: 4.0,
+  hiccupTimer: 3.5,
+  shakeTimer: 0,
+  lightningTimer: 0,
+  keys: Object.create(null),
+};
+
+// Player physics state
+const player = {
+  pos: new THREE.Vector3(0, 0, -2),
+  vel: new THREE.Vector3(0, 0, 0),
+  onGround: true,
+  facing: 0,
+  animTime: 0,
+  trail: [], // ring buffer of {x, y, z, rotY}
+};
+
+// Lists of dynamic world entities
+const obstacles = [];     // { type, mesh, halfW, halfH, halfD, baseX, speed, phase, dir, active, originPos }
+const collectibles = [];  // { type, mesh, collected, baseY, phase }
+const hazards = [];       // { type, mesh, halfW, halfD, cooldown } (puddles, conveyors)
+const movingCars = [];    // { mesh, minX, maxX, speed, dir }
+const palmTrees = [];     // { mesh, basePhase }
+const conveyorTexes = [];
+const debrisParticles = []; // { mesh, vel, rotVel, life }
+const runwayLights = [];
+let planeGroup = null;
+let planeProps = [];
+let radarDish = null;
+let rainSystem = null;
+const windStreaks = [];
+
+/* ============================================================================
+   5. BUILD 3-COACH SQUAD
+   ============================================================================ */
+function createCoach(shirtBg, f1, f2, hasScrumGuide) {
+  const g = new THREE.Group();
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf2be96, roughness: 0.7 });
+  const shirtMat = new THREE.MeshStandardMaterial({ map: makeHawaiianTexture(shirtBg, f1, f2), roughness: 0.8 });
+  const shortsMat = new THREE.MeshStandardMaterial({ color: 0xd8c39e, roughness: 0.85 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.9 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2, metalness: 0.5 });
+
+  // Torso
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.45), shirtMat);
+  torso.position.y = 1.25;
+  torso.castShadow = true;
+  g.add(torso);
+
+  // Head
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), skinMat);
+  head.position.y = 1.98;
+  head.castShadow = true;
+  g.add(head);
+
+  // Hair
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.56), hairMat);
+  hair.position.y = 2.26;
+  g.add(hair);
+
+  // Sunglasses (facing -Z)
+  const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.1), glassMat);
+  glasses.position.set(0, 2.02, -0.26);
+  g.add(glasses);
+
+  // Limbs
+  const legGeo = new THREE.BoxGeometry(0.26, 0.78, 0.28);
+  const leftLeg = new THREE.Mesh(legGeo, shortsMat);
+  leftLeg.position.set(-0.2, 0.42, 0);
+  leftLeg.castShadow = true;
+  const rightLeg = new THREE.Mesh(legGeo, shortsMat);
+  rightLeg.position.set(0.2, 0.42, 0);
+  rightLeg.castShadow = true;
+
+  const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.38), shoeMat);
+  leftShoe.position.set(0, -0.38, -0.05);
+  leftLeg.add(leftShoe);
+  const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.38), shoeMat);
+  rightShoe.position.set(0, -0.38, -0.05);
+  rightLeg.add(rightShoe);
+
+  const armGeo = new THREE.BoxGeometry(0.22, 0.7, 0.22);
+  const leftArm = new THREE.Mesh(armGeo, skinMat);
+  leftArm.position.set(-0.52, 1.25, 0);
+  const rightArm = new THREE.Mesh(armGeo, skinMat);
+  rightArm.position.set(0.52, 1.25, 0);
+
+  if (hasScrumGuide) {
+    const guideTex = makeSignTexture('SCRUM', 'GUIDE', '#fff066', '#1f1a17', '#1f1a17');
+    const guide = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.42, 0.08),
+      new THREE.MeshStandardMaterial({ map: guideTex })
+    );
+    guide.position.set(0, -0.32, -0.18);
+    guide.rotation.x = -0.3;
+    rightArm.add(guide);
+  }
+
+  g.add(leftLeg, rightLeg, leftArm, rightArm);
+  g.userData = { leftLeg, rightLeg, leftArm, rightArm, torso };
+  return g;
+}
+
+const leadCoach = createCoach('#ff595e', '#ffca3a', '#8ac926', true);
+scene.add(leadCoach);
+
+const follower1 = createCoach('#1982c4', '#ffca3a', '#ff595e', false);
+const follower2 = createCoach('#8ac926', '#ff595e', '#ffffff', false);
+scene.add(follower1);
+scene.add(follower2);
+
+/* ============================================================================
+   6. BUILD 3-ZONE WORLD (z = 0 to -300)
+   ============================================================================ */
+function buildWorld() {
+  // --- ZONE 1: THE RUM FACTORY (z: 5 to -90) ---
+  const woodFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 98),
+    new THREE.MeshStandardMaterial({ map: makeWoodFloorTexture(), roughness: 0.85 })
+  );
+  woodFloor.rotation.x = -Math.PI / 2;
+  woodFloor.position.set(0, 0, -44);
+  woodFloor.receiveShadow = true;
+  scene.add(woodFloor);
+
+  // Brick factory side walls + overhead rafters
+  const brickMat = new THREE.MeshStandardMaterial({ color: 0x7c3626, roughness: 0.9 });
+  const timberMat = new THREE.MeshStandardMaterial({ color: 0x3f2412, roughness: 0.9 });
+  [-9.5, 9.5].forEach(x => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(1.2, 8.5, 95), brickMat);
+    wall.position.set(x, 4.25, -42.5);
+    wall.receiveShadow = true;
+    scene.add(wall);
+  });
+  for (let z = 0; z >= -86; z -= 14) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(19, 0.6, 0.8), timberMat);
+    beam.position.set(0, 8.2, z);
+    scene.add(beam);
+  }
+
+  // Copper Distillation Vats along sides
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97b38, metalness: 0.65, roughness: 0.3 });
+  for (let z = -12; z >= -80; z -= 22) {
+    const side = (Math.abs(z) % 44 === 12) ? -7.4 : 7.4;
+    const vat = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, 4.2, 12), copperMat);
+    vat.position.set(side, 2.1, z);
+    vat.castShadow = true;
+    scene.add(vat);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), copperMat);
+    dome.position.set(side, 4.2, z);
+    scene.add(dome);
+  }
+
+  // Conveyor belts in Zone 1
+  const beltCoords = [
+    { x: -3.2, z: -24, w: 3.4, d: 10, dir: 1 },
+    { x: 3.2, z: -56, w: 3.4, d: 10, dir: -1 },
+  ];
+  beltCoords.forEach(b => {
+    const tex = makeConveyorTexture();
+    conveyorTexes.push({ tex, dir: b.dir });
+    const belt = new THREE.Mesh(
+      new THREE.BoxGeometry(b.w, 0.14, b.d),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })
+    );
+    belt.position.set(b.x, 0.07, b.z);
+    belt.receiveShadow = true;
+    scene.add(belt);
+    hazards.push({ type: 'conveyor', mesh: belt, halfW: b.w / 2, halfD: b.d / 2, dir: b.dir });
+  });
+
+  // Glowing green Mojito puddles in Zone 1
+  const mojitoMat = new THREE.MeshStandardMaterial({
+    color: 0x35e86e,
+    emissive: 0x16a34a,
+    emissiveIntensity: 0.85,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 0.88,
+  });
+  [
+    { x: 2.8, z: -18, r: 1.7 },
+    { x: -3.5, z: -40, r: 1.9 },
+    { x: 0.5, z: -72, r: 1.8 },
+  ].forEach(p => {
+    const puddle = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r * 1.05, 0.06, 16), mojitoMat);
+    puddle.position.set(p.x, 0.04, p.z);
+    scene.add(puddle);
+    hazards.push({ type: 'mojito', mesh: puddle, halfW: p.r * 0.85, halfD: p.r * 0.85, cooldown: 0 });
+  });
+
+  // Factory Exit Archway at z = -90
+  const archGroup = new THREE.Group();
+  const archColMat = new THREE.MeshStandardMaterial({ color: 0xd94f30, roughness: 0.8 });
+  [-8.2, 8.2].forEach(x => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(1.5, 7.5, 1.5), archColMat);
+    col.position.set(x, 3.75, -90);
+    archGroup.add(col);
+  });
+  const archSign = new THREE.Mesh(
+    new THREE.BoxGeometry(17.5, 2.2, 1.2),
+    new THREE.MeshStandardMaterial({
+      map: makeSignTexture('FÁBRICA DE RON — SALIDA', 'BEWARE: 5-YEAR PLAN AHEAD!', '#f4b942', '#1f1a17', '#1f1a17'),
+    })
+  );
+  archSign.position.set(0, 6.8, -90);
+  archGroup.add(archSign);
+  scene.add(archGroup);
+
+  // --- ZONE 2: STORMY HAVANA & 5-YEAR-PLAN BUREAUCRACY (z: -90 to -245) ---
+  const streetMat = new THREE.MeshStandardMaterial({ color: 0x3b3d42, roughness: 0.65 });
+  const street = new THREE.Mesh(new THREE.PlaneGeometry(18, 158), streetMat);
+  street.rotation.x = -Math.PI / 2;
+  street.position.set(0, 0, -168);
+  street.receiveShadow = true;
+  scene.add(street);
+
+  // Sidewalks & Malecón Sea Wall (right side) + Ocean
+  const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0xbfb49f, roughness: 0.9 });
+  const leftWalk = new THREE.Mesh(new THREE.BoxGeometry(6, 0.25, 158), sidewalkMat);
+  leftWalk.position.set(-12, 0.12, -168);
+  scene.add(leftWalk);
+
+  const rightWalk = new THREE.Mesh(new THREE.BoxGeometry(4, 0.45, 158), sidewalkMat);
+  rightWalk.position.set(11, 0.22, -168);
+  scene.add(rightWalk);
+
+  const ocean = new THREE.Mesh(
+    new THREE.PlaneGeometry(60, 165),
+    new THREE.MeshStandardMaterial({ color: 0x134e5e, roughness: 0.35 })
+  );
+  ocean.rotation.x = -Math.PI / 2;
+  ocean.position.set(42, -0.5, -168);
+  scene.add(ocean);
+
+  // Colorful Colonial Pastel Buildings on left (x = -14.5)
+  const pastelColors = [0xf28482, 0x4ea8de, 0xf6bd60, 0xb8b8ff, 0x84a59d];
+  for (let i = 0; i < 11; i++) {
+    const zPos = -98 - i * 13.5;
+    const h = 7 + (i % 3) * 2.5;
+    const bMat = new THREE.MeshStandardMaterial({ color: pastelColors[i % pastelColors.length], roughness: 0.85 });
+    const bldg = new THREE.Mesh(new THREE.BoxGeometry(7, h, 11.5), bMat);
+    bldg.position.set(-14.5, h / 2, zPos);
+    bldg.castShadow = true;
+    scene.add(bldg);
+    // Balcony & shutters accent
+    const balc = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x2b2d42 }));
+    balc.position.set(-10.6, 3.6, zPos);
+    scene.add(balc);
+  }
+
+  // Swaying Palm Trees along Malecón (right side)
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d9349, roughness: 0.75 });
+  for (let z = -96; z >= -240; z -= 16) {
+    const palm = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.36, 5.5, 7), trunkMat);
+    trunk.position.y = 2.75;
+    palm.add(trunk);
+    for (let a = 0; a < 5; a++) {
+      const frond = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.1, 2.5), leafMat);
+      frond.position.set(0, 5.5, 0);
+      frond.rotation.y = (a / 5) * Math.PI * 2;
+      frond.rotation.x = 0.35;
+      palm.add(frond);
+    }
+    palm.position.set(10.5, 0.4, z);
+    scene.add(palm);
+    palmTrees.push({ mesh: palm, basePhase: z * 0.1 });
+  }
+
+  // Stormy street puddles
+  const waterPuddleMat = new THREE.MeshStandardMaterial({
+    color: 0x3b82f6,
+    roughness: 0.15,
+    metalness: 0.4,
+    transparent: true,
+    opacity: 0.72,
+  });
+  for (let z = -104; z >= -235; z -= 26) {
+    const px = ((Math.abs(z) % 52) === 0) ? -3 : 2.5;
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.9, 0.04, 14), waterPuddleMat);
+    p.position.set(px, 0.03, z);
+    scene.add(p);
+  }
+
+  // 1950s Cuban Vintage Pastel Cars (parked & moving)
+  function createVintageCar(colorHex) {
+    const car = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4, metalness: 0.2 });
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.85, roughness: 0.2 });
+    const wheelMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.9 });
+
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.8, 1.7), bodyMat);
+    chassis.position.y = 0.65;
+    chassis.castShadow = true;
+    car.add(chassis);
+
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.65, 1.45), new THREE.MeshStandardMaterial({ color: 0xfdf6e3 }));
+    cabin.position.set(-0.1, 1.32, 0);
+    car.add(cabin);
+
+    const bumper = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.2, 1.75), chromeMat);
+    bumper.position.y = 0.36;
+    car.add(bumper);
+
+    [[-1.05, -0.85], [-1.05, 0.85], [1.05, -0.85], [1.05, 0.85]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 10), wheelMat);
+      w.rotation.x = Math.PI / 2;
+      w.position.set(wx, 0.32, wz);
+      car.add(w);
+    });
+    return car;
+  }
+
+  // Parked vintage cars on side
+  const parked1 = createVintageCar(0x4cc9f0);
+  parked1.rotation.y = Math.PI / 2;
+  parked1.position.set(-6.5, 0, -112);
+  scene.add(parked1);
+
+  const parked2 = createVintageCar(0xf72585);
+  parked2.rotation.y = Math.PI / 2;
+  parked2.position.set(6.5, 0, -198);
+  scene.add(parked2);
+
+  // Moving vintage car crossing in background/street
+  const cruiser1 = createVintageCar(0x80ed99);
+  cruiser1.position.set(-4, 0, -155);
+  scene.add(cruiser1);
+  movingCars.push({ mesh: cruiser1, minX: -6, maxX: 6, speed: 3.4, dir: 1 });
+
+  // Rain Particle System
+  const rainCount = 900;
+  const rainGeo = new THREE.BufferGeometry();
+  const rainPos = new Float32Array(rainCount * 3);
+  for (let i = 0; i < rainCount; i++) {
+    rainPos[i * 3] = (Math.random() - 0.5) * 32;
+    rainPos[i * 3 + 1] = Math.random() * 18;
+    rainPos[i * 3 + 2] = (Math.random() - 0.5) * 45;
+  }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  rainSystem = new THREE.Points(
+    rainGeo,
+    new THREE.PointsMaterial({ color: 0xa5d8ff, size: 0.16, transparent: true, opacity: 0.65 })
+  );
+  rainSystem.visible = false;
+  scene.add(rainSystem);
+
+  // Wind streak meshes
+  const streakMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.5 });
+  for (let i = 0; i < 14; i++) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.05), streakMat);
+    s.visible = false;
+    scene.add(s);
+    windStreaks.push({ mesh: s, offsetY: 0.8 + Math.random() * 4.5, offsetZ: -2 - Math.random() * 20, x: (Math.random() - 0.5) * 18 });
+  }
+
+  // --- ZONE 3: HAVANA AIRPORT RUNWAY (z: -245 to -315) ---
+  const tarmac = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 72),
+    new THREE.MeshStandardMaterial({ color: 0x22252a, roughness: 0.8 })
+  );
+  tarmac.rotation.x = -Math.PI / 2;
+  tarmac.position.set(0, 0, -280);
+  tarmac.receiveShadow = true;
+  scene.add(tarmac);
+
+  // Dashed white runway centerline
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xfefefe });
+  for (let z = -248; z >= -308; z -= 5) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 2.6), lineMat);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(0, 0.02, z);
+    scene.add(dash);
+  }
+
+  // RWY 06 sign on tarmac
+  const rwyMark = new THREE.Mesh(
+    new THREE.PlaneGeometry(6, 3),
+    new THREE.MeshBasicMaterial({ map: makeSignTexture('RWY 06', 'PETQUEST CHARTER', '#22252a', '#ffffff', '#ffffff') })
+  );
+  rwyMark.rotation.x = -Math.PI / 2;
+  rwyMark.position.set(0, 0.025, -264);
+  scene.add(rwyMark);
+
+  // Flashing runway edge lights
+  for (let z = -248; z >= -304; z -= 8) {
+    [-9.2, 9.2].forEach((x, idx) => {
+      const bulbMat = new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xfacc15 : 0x38bdf8 });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), bulbMat);
+      bulb.position.set(x, 0.35, z);
+      scene.add(bulb);
+      runwayLights.push({ mesh: bulb, phase: z * 0.3 + idx });
+    });
+  }
+
+  // Air Traffic Control Tower (right side at z = -278)
+  const tower = new THREE.Group();
+  const towerShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.5, 2.1, 13, 8),
+    new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.7 })
+  );
+  towerShaft.position.y = 6.5;
+  tower.add(towerShaft);
+  const cab = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.9, 2.2, 2.5, 8),
+    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25, metalness: 0.4 })
+  );
+  cab.position.y = 13.8;
+  tower.add(cab);
+  radarDish = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.5, 0.3),
+    new THREE.MeshStandardMaterial({ color: 0xd94f30 })
+  );
+  radarDish.position.y = 15.8;
+  tower.add(radarDish);
+  tower.position.set(14.5, 0, -278);
+  scene.add(tower);
+
+  // Stylized PetQuest Charter Plane at z = -298
+  planeGroup = new THREE.Group();
+  const fuseMat = new THREE.MeshStandardMaterial({ color: 0xfdf6e3, roughness: 0.35 });
+  const pqTeal = new THREE.MeshStandardMaterial({ color: 0x1b9aaa, roughness: 0.4 });
+  const pqOrange = new THREE.MeshStandardMaterial({ color: 0xd94f30, roughness: 0.4 });
+
+  const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.25, 11.5, 14), fuseMat);
+  fuselage.rotation.z = Math.PI / 2;
+  fuselage.position.y = 2.4;
+  fuselage.castShadow = true;
+  planeGroup.add(fuselage);
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(1.48, 12, 10), pqOrange);
+  nose.position.set(-5.7, 2.4, 0);
+  planeGroup.add(nose);
+
+  const tailFin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.8, 0.25), pqTeal);
+  tailFin.position.set(4.8, 4.1, 0);
+  planeGroup.add(tailFin);
+
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 13.5), pqTeal);
+  wing.position.set(-0.5, 2.2, 0);
+  wing.castShadow = true;
+  planeGroup.add(wing);
+
+  // Boarding stairs at front door
+  const stairs = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 2.0), pqOrange);
+  stairs.position.set(-2.2, 0.9, 2.1);
+  planeGroup.add(stairs);
+
+  // Twin spinning propellers
+  [-3.4, 3.4].forEach(pz => {
+    const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.3, 10), pqOrange);
+    engine.rotation.z = Math.PI / 2;
+    engine.position.set(-1.7, 2.2, pz);
+    planeGroup.add(engine);
+
+    const prop = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.22), new THREE.MeshStandardMaterial({ color: 0x1f1a17 }));
+    prop.position.set(-2.45, 2.2, pz);
+    planeGroup.add(prop);
+    planeProps.push(prop);
+  });
+
+  planeGroup.position.set(0, 0, -298);
+  planeGroup.rotation.y = 0.28;
+  scene.add(planeGroup);
+}
+
+buildWorld();
+
+/* ============================================================================
+   7. DYNAMIC OBSTACLES & COLLECTIBLES SPAWNER (RE-USABLE ON RESET)
+   ============================================================================ */
+const dynamicGroup = new THREE.Group();
+scene.add(dynamicGroup);
+
+function clearDynamicEntities() {
+  while (dynamicGroup.children.length > 0) {
+    dynamicGroup.remove(dynamicGroup.children[0]);
+  }
+  obstacles.length = 0;
+  collectibles.length = 0;
+  debrisParticles.length = 0;
+}
+
+function addRollingBarrel(x, z, speed) {
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.7, 0.7, 1.3, 12),
+    new THREE.MeshStandardMaterial({ color: 0x7c4a21, roughness: 0.8 })
+  );
+  barrel.rotation.z = Math.PI / 2;
+  barrel.position.set(x, 0.72, z);
+  barrel.castShadow = true;
+  dynamicGroup.add(barrel);
+  obstacles.push({
+    type: 'barrel',
+    mesh: barrel,
+    halfW: 0.72,
+    halfH: 0.75,
+    halfD: 0.72,
+    speed,
+    dir: speed > 0 ? 1 : -1,
+    active: true,
+  });
+}
+
+function addStaticBarrel(x, z) {
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.68, 0.68, 1.35, 12),
+    new THREE.MeshStandardMaterial({ color: 0x6b3e1b, roughness: 0.85 })
+  );
+  barrel.position.set(x, 0.68, z);
+  barrel.castShadow = true;
+  dynamicGroup.add(barrel);
+  obstacles.push({
+    type: 'staticBarrel',
+    mesh: barrel,
+    halfW: 0.68,
+    halfH: 0.7,
+    halfD: 0.68,
+    active: true,
+  });
+}
+
+function addGanttBarrier(z, label, speed, phase = 0) {
+  const tex = makeGanttTexture(label);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 2.3, 0.55),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })
+  );
+  mesh.position.set(0, 1.2, z);
+  mesh.castShadow = true;
+  dynamicGroup.add(mesh);
+  obstacles.push({
+    type: 'gantt',
+    mesh,
+    halfW: 2.55,
+    halfH: 1.2,
+    halfD: 0.35,
+    speed,
+    phase,
+    active: true,
+  });
+}
+
+function addRedTapeWall(x, z, width = 6.2) {
+  const tex = makeRedTapeTexture();
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(width, 1.22, 0.45),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 })
+  );
+  mesh.position.set(x, 0.62, z);
+  mesh.castShadow = true;
+  dynamicGroup.add(mesh);
+  obstacles.push({
+    type: 'redtape',
+    mesh,
+    halfW: width / 2,
+    halfH: 0.62,
+    halfD: 0.3,
+    active: true,
+  });
+}
+
+function addBureaucrat(x, z, speed, quote) {
+  const g = new THREE.Group();
+  const suitMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.7 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xc91f28, roughness: 0.5 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 0.5), suitMat);
+  body.position.y = 1.05;
+  g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skinMat);
+  head.position.y = 1.95;
+  g.add(head);
+  // Giant red rubber stamp held up
+  const stampHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.9, 8), new THREE.MeshStandardMaterial({ color: 0x7c3f1c }));
+  stampHandle.position.set(0.65, 1.85, -0.2);
+  g.add(stampHandle);
+  const stampPad = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, 0.75), redMat);
+  stampPad.position.set(0.65, 1.35, -0.2);
+  g.add(stampPad);
+
+  g.position.set(x, 0, z);
+  g.castShadow = true;
+  dynamicGroup.add(g);
+  obstacles.push({
+    type: 'bureaucrat',
+    mesh: g,
+    halfW: 0.75,
+    halfH: 1.2,
+    halfD: 0.55,
+    speed,
+    dir: 1,
+    quote,
+    active: true,
+  });
+}
+
+function addAirportClosedSign(z) {
+  const tex = makeSignTexture('CLOSED FOR 3 WEEKS', '5-YEAR PLANNING COMMITTEE', '#c91f28', '#fff066', '#ffffff');
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(8.8, 2.5, 0.45),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })
+  );
+  mesh.position.set(0, 1.35, z);
+  mesh.castShadow = true;
+  dynamicGroup.add(mesh);
+  obstacles.push({
+    type: 'airportsign',
+    mesh,
+    halfW: 4.4,
+    halfH: 1.4,
+    halfD: 0.4,
+    active: true,
+  });
+}
+
+function addStickyNote(x, z) {
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.75, 0.75, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0xfff066, emissive: 0x665500, emissiveIntensity: 0.35 })
+  );
+  mesh.position.set(x, 1.15, z);
+  dynamicGroup.add(mesh);
+  collectibles.push({ type: 'sticky', mesh, collected: false, baseY: 1.15, phase: z * 0.5 });
+}
+
+function addCafecito(x, z) {
+  const g = new THREE.Group();
+  const cup = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.22, 0.5, 10),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+  );
+  const coffee = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, 0.06, 10),
+    new THREE.MeshStandardMaterial({ color: 0x3b1f0e })
+  );
+  coffee.position.y = 0.23;
+  const saucer = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.38, 0.08, 10),
+    new THREE.MeshStandardMaterial({ color: 0xfefefe })
+  );
+  saucer.position.y = -0.25;
+  g.add(cup, coffee, saucer);
+  g.position.set(x, 1.1, z);
+  dynamicGroup.add(g);
+  collectibles.push({ type: 'cafecito', mesh: g, collected: false, baseY: 1.1, phase: z * 0.3 });
+}
+
+function addRumBottle(x, z) {
+  const g = new THREE.Group();
+  const bottle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.24, 0.28, 0.75, 10),
+    new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d, emissiveIntensity: 0.35, roughness: 0.2 })
+  );
+  const neck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.14, 0.32, 8),
+    new THREE.MeshStandardMaterial({ color: 0x22c55e })
+  );
+  neck.position.y = 0.52;
+  const label = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.26, 0.26, 0.3, 10),
+    new THREE.MeshStandardMaterial({ color: 0xf4b942 })
+  );
+  g.add(bottle, neck, label);
+  g.position.set(x, 1.15, z);
+  dynamicGroup.add(g);
+  collectibles.push({ type: 'rum', mesh: g, collected: false, baseY: 1.15, phase: z * 0.4 });
+}
+
+function populateCourse() {
+  clearDynamicEntities();
+
+  // Zone 1 Obstacles (Rum Factory: z -10 to -85)
+  addStaticBarrel(-2.5, -14);
+  addStaticBarrel(3.2, -16);
+  addRollingBarrel(-5, -28, 4.2);
+  addStaticBarrel(0.5, -36);
+  addRollingBarrel(5, -46, -4.6);
+  addStaticBarrel(-4.0, -62);
+  addRollingBarrel(-3, -68, 5.0);
+  addStaticBarrel(3.5, -78);
+
+  // Zone 2 Obstacles (Havana & 5-Year Plan: z -96 to -240)
+  addGanttBarrier(-102, '5-YEAR PLAN: PHASE 1 (2026–2031)', 1.5, 0);
+  addRedTapeWall(-2.5, -118, 6.4);
+  addBureaucrat(1.5, -128, 2.8, 'NO SPRINTS ALLOWED!');
+  addGanttBarrier(-142, '5-YEAR PLAN: PHASE 2 (2027–2031)', 1.8, 1.6);
+  addRedTapeWall(2.4, -156, 6.6);
+  addBureaucrat(-2.0, -168, 3.2, 'APPROVED IN 5 YEARS!');
+  addRedTapeWall(0, -182, 9.2); // Wide jumpable Red Tape wall
+  addGanttBarrier(-196, '5-YEAR PLAN: PHASE 3 (2029–2031)', 2.1, 0.8);
+  addBureaucrat(0, -210, 3.6, 'WHERE IS YOUR GANTT CHART?!');
+  addRedTapeWall(-2.8, -222, 6.0);
+  addRedTapeWall(2.8, -234, 6.0);
+
+  // Zone 3 Obstacles (Airport Runway)
+  addAirportClosedSign(-255);
+  addBureaucrat(-2.5, -274, 3.4, 'FLIGHT DELAYED UNTIL 2031!');
+
+  // Collectibles across all zones
+  const stickyCoords = [
+    [0, -10], [-3.5, -22], [3.5, -34], [0, -50], [-2, -74],
+    [3.5, -96], [-4, -110], [2, -134], [-3, -150], [3, -174],
+    [0, -190], [-4, -204], [4, -218], [0, -242], [2.5, -264], [-2.5, -280]
+  ];
+  stickyCoords.forEach(([x, z]) => addStickyNote(x, z));
+
+  const cafecitoCoords = [
+    [-4.5, -32], [4.5, -84], [-4.5, -138], [4.2, -188], [0, -246]
+  ];
+  cafecitoCoords.forEach(([x, z]) => addCafecito(x, z));
+
+  const rumCoords = [
+    [4.2, -20], [-1.5, -60], [4.0, -122], [-4.2, -164], [3.8, -228]
+  ];
+  rumCoords.forEach(([x, z]) => addRumBottle(x, z));
+}
+
+/* ============================================================================
+   8. 3D-PROJECTED SPEECH BUBBLES & DEBRIS SHATTER
+   ============================================================================ */
+const bubbleLayer = document.getElementById('bubble-layer');
+const activeBubbles = []; // { el, targetObj, offsetY, ttl, isBureaucrat }
+
+function spawnBubble(targetObj, text, duration = 2.6, isBureaucrat = false, offsetY = 2.75) {
+  if (activeBubbles.length >= 4) {
+    const oldest = activeBubbles.shift();
+    oldest.el.remove();
+  }
+  const el = document.createElement('div');
+  el.className = 'speech-bubble' + (isBureaucrat ? ' bureaucrat' : '');
+  el.textContent = text;
+  bubbleLayer.appendChild(el);
+  activeBubbles.push({ el, targetObj, offsetY, ttl: duration });
+}
+
+function updateBubbles(dt) {
+  const v = new THREE.Vector3();
+  for (let i = activeBubbles.length - 1; i >= 0; i--) {
+    const b = activeBubbles[i];
+    b.ttl -= dt;
+    if (b.ttl <= 0) {
+      b.el.remove();
+      activeBubbles.splice(i, 1);
+      continue;
+    }
+    b.targetObj.getWorldPosition(v);
+    v.y += b.offsetY;
+    v.project(camera);
+    if (v.z > 1) {
+      b.el.style.opacity = '0';
+    } else {
+      b.el.style.opacity = b.ttl < 0.4 ? String(b.ttl / 0.4) : '1';
+      b.el.style.left = ((v.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+      b.el.style.top = ((-v.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+    }
+  }
+}
+
+function spawnDebris(pos, colorHex, count = 14) {
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.7 });
+  const geo = new THREE.BoxGeometry(0.35, 0.35, 0.18);
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.copy(pos).add(new THREE.Vector3((Math.random() - 0.5) * 1.4, Math.random() * 1.2, (Math.random() - 0.5) * 0.6));
+    dynamicGroup.add(m);
+    debrisParticles.push({
+      mesh: m,
+      vel: new THREE.Vector3((Math.random() - 0.5) * 10, 4 + Math.random() * 6, (Math.random() - 0.5) * 8),
+      rotVel: new THREE.Vector3(Math.random() * 8, Math.random() * 8, Math.random() * 8),
+      life: 1.1,
+    });
+  }
+}
+
+/* ============================================================================
+   9. INPUT & HUD REFERENCES
+   ============================================================================ */
+window.addEventListener('keydown', e => {
+  state.keys[e.code] = true;
+  if (e.code === 'Space' && state.mode === 'playing') {
+    e.preventDefault();
+    if (player.onGround) {
+      player.vel.y = 10.6;
+      player.onGround = false;
+      audio.playJump();
+    } else if (state.dashCharge >= 100 && state.dashTimer <= 0) {
+      triggerAgileDash();
+    }
+  }
+  if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && state.mode === 'playing') {
+    if (state.dashCharge >= 100 && state.dashTimer <= 0) {
+      triggerAgileDash();
+    }
+  }
+  if (e.code === 'KeyM') {
+    toggleMute();
+  }
+});
+
+window.addEventListener('keyup', e => {
+  state.keys[e.code] = false;
+});
+
+function triggerAgileDash() {
+  state.dashCharge = 0;
+  state.dashTimer = 0.8;
+  audio.playDash();
+  spawnBubble(leadCoach, 'WATERFALL DETECTED — PIVOT!!', 2.2);
+}
+
+const hudEl = document.getElementById('hud');
+const footerHint = document.getElementById('footer-hint');
+const startScreen = document.getElementById('start-screen');
+const winScreen = document.getElementById('win-screen');
+const loseScreen = document.getElementById('lose-screen');
+const zoneBanner = document.getElementById('zone-banner');
+const windBanner = document.getElementById('wind-banner');
+
+const distText = document.getElementById('dist-text');
+const distFill = document.getElementById('dist-fill');
+const timerText = document.getElementById('timer-text');
+const drunkPct = document.getElementById('drunk-pct');
+const drunkFill = document.getElementById('drunk-fill');
+const dashStatus = document.getElementById('dash-status');
+const dashFill = document.getElementById('dash-fill');
+const dashCard = document.getElementById('dash-card');
+const stampsText = document.getElementById('stamps-text');
+const scoreText = document.getElementById('score-text');
+const muteBtn = document.getElementById('mute-btn');
+
+function toggleMute() {
+  audio.init();
+  audio.setMuted(!audio.muted);
+  muteBtn.textContent = audio.muted ? '🔇 MUTED' : '🔊 SOUND';
+}
+muteBtn.addEventListener('click', toggleMute);
+
+let zoneToastTimeout = null;
+function showZoneBanner(text, bg) {
+  zoneBanner.textContent = text;
+  zoneBanner.style.background = bg;
+  zoneBanner.style.opacity = '1';
+  if (zoneToastTimeout) clearTimeout(zoneToastTimeout);
+  zoneToastTimeout = setTimeout(() => { zoneBanner.style.opacity = '0'; }, 2400);
+}
+
+function resetGame() {
+  state.mode = 'playing';
+  state.timeLeft = 90.0;
+  state.elapsed = 0;
+  state.score = 0;
+  state.drunkness = 55;
+  state.dashCharge = 50;
+  state.stamps = 5;
+  state.invulnTimer = 0;
+  state.dashTimer = 0;
+  state.speedBoostTimer = 0;
+  state.stickiesCollected = 0;
+  state.rumConsumed = 0;
+  state.cafecitosSipped = 0;
+  state.currentZone = 1;
+  state.windActive = false;
+  state.windTimer = 4.5;
+  state.hiccupTimer = 3.2;
+  state.shakeTimer = 0;
+
+  player.pos.set(0, 0, -2);
+  player.vel.set(0, 0, 0);
+  player.onGround = true;
+  player.facing = 0;
+  player.trail = [];
+  for (let i = 0; i < 40; i++) {
+    player.trail.push({ x: 0, y: 0, z: -2 + i * 0.1, rotY: 0 });
+  }
+
+  activeBubbles.forEach(b => b.el.remove());
+  activeBubbles.length = 0;
+
+  populateCourse();
+
+  startScreen.style.display = 'none';
+  winScreen.style.display = 'none';
+  loseScreen.style.display = 'none';
+  hudEl.style.display = 'flex';
+  footerHint.style.display = 'block';
+  windBanner.style.display = 'none';
+  rainSystem.visible = false;
+
+  audio.init();
+  audio.tempoFactor = 1.0;
+  if (!audio.muted) audio.startMusic();
+
+  showZoneBanner('ZONE 1: THE RUM FACTORY', '#d94f30');
+  spawnBubble(leadCoach, "Hic... let's sprint to the airport!", 2.8);
+}
+
+document.getElementById('start-btn').addEventListener('click', resetGame);
+document.getElementById('play-again-btn').addEventListener('click', resetGame);
+document.getElementById('retry-btn').addEventListener('click', resetGame);
+
+/* ============================================================================
+   10. ATMOSPHERE & GAMEPLAY LOOP
+   ============================================================================ */
+const colZone1 = new THREE.Color(0x2b1709);
+const colZone2 = new THREE.Color(0x2d5160);
+const colZone3 = new THREE.Color(0x3a86a8);
+const tempColor = new THREE.Color();
+
+function updateAtmosphere(dt) {
+  const z = -player.pos.z;
+  if (z < 90) {
+    scene.background.copy(colZone1);
+    scene.fog.color.copy(colZone1);
+    scene.fog.near = 22;
+    scene.fog.far = 92;
+    hemiLight.color.setHex(0xffd08a);
+    hemiLight.intensity = 1.15;
+    factoryPointLight.intensity = 3.0;
+    rainSystem.visible = false;
+  } else if (z < 245) {
+    const t = Math.min((z - 90) / 20, 1);
+    tempColor.copy(colZone1).lerp(colZone2, t);
+    // Lightning flash in storm
+    state.lightningTimer -= dt;
+    if (state.lightningTimer <= 0 && Math.random() < 0.008) {
+      state.lightningTimer = 0.14;
+    }
+    if (state.lightningTimer > 0) tempColor.lerp(new THREE.Color(0xdbeafe), 0.7);
+    scene.background.copy(tempColor);
+    scene.fog.color.copy(tempColor);
+    scene.fog.near = 24;
+    scene.fog.far = 115;
+    hemiLight.color.setHex(0x9bd1e5);
+    hemiLight.intensity = 1.0;
+    factoryPointLight.intensity = 0;
+    rainSystem.visible = true;
+  } else {
+    const t = Math.min((z - 245) / 20, 1);
+    tempColor.copy(colZone2).lerp(colZone3, t);
+    scene.background.copy(tempColor);
+    scene.fog.color.copy(tempColor);
+    scene.fog.near = 32;
+    scene.fog.far = 150;
+    hemiLight.color.setHex(0xfef08a);
+    hemiLight.intensity = 1.25;
+    rainSystem.visible = false;
+  }
+
+  // Zone transitions
+  if (z >= 90 && state.currentZone === 1) {
+    state.currentZone = 2;
+    showZoneBanner('ZONE 2: STORMY HAVANA & 5-YEAR PLAN', '#1b9aaa');
+    spawnBubble(follower1, 'Where is the Wi-Fi?!', 2.6);
+  } else if (z >= 245 && state.currentZone === 2) {
+    state.currentZone = 3;
+    audio.tempoFactor = 1.18;
+    showZoneBanner('ZONE 3: HAVANA AIRPORT RUNWAY!', '#f4b942');
+    spawnBubble(leadCoach, 'I see the PetQuest Plane! FULL SPRINT!', 2.6);
+  }
+}
+
+function triggerWin() {
+  state.mode = 'win';
+  audio.stopMusic();
+  audio.playVictory();
+  hudEl.style.display = 'none';
+  footerHint.style.display = 'none';
+  winScreen.style.display = 'flex';
+
+  let rank = 'Tipsy Scrum Apprentice';
+  if (state.drunkness >= 75) rank = 'Certified Rum Master 🍾';
+  else if (state.drunkness <= 25 && state.elapsed < 55) rank = 'Sober Release Train Engineer ✈️';
+  else if (state.score >= 1500) rank = 'Grandmaster of Cuban Scrum 🏆';
+  else rank = 'Agile Hurricane Survivor ⚡';
+
+  document.getElementById('win-rank').textContent = rank;
+  document.getElementById('win-time').textContent = state.elapsed.toFixed(1) + 's';
+  document.getElementById('win-score').textContent = String(state.score);
+  document.getElementById('win-stickies').textContent = String(state.stickiesCollected);
+  document.getElementById('win-drinks').textContent = `${state.rumConsumed} / ${state.cafecitosSipped}`;
+}
+
+function triggerLose(reason) {
+  state.mode = 'lose';
+  audio.stopMusic();
+  audio.playLose();
+  hudEl.style.display = 'none';
+  footerHint.style.display = 'none';
+  loseScreen.style.display = 'flex';
+  document.getElementById('lose-reason').textContent = reason;
+  document.getElementById('lose-dist').textContent = Math.max(0, Math.round(-player.pos.z)) + 'm';
+  document.getElementById('lose-score').textContent = String(state.score);
+}
+
+const rumQuotes = [
+  'Hic... let\'s put this hurricane in the backlog!',
+  'More rum = higher story points, right?!',
+  'Who needs a 5-Year Plan when you have Mojitos!',
+  'Hic... daily stand-up is now a daily stumble!',
+];
+
+function updatePlaying(dt) {
+  state.timeLeft -= dt;
+  state.elapsed += dt;
+  if (state.timeLeft <= 0) {
+    state.timeLeft = 0;
+    triggerLose('Time ran out! PetQuest PI Planning started without you — you are now assigned to a 2026–2031 Gantt Chart.');
+    return;
+  }
+
+  if (state.invulnTimer > 0) state.invulnTimer -= dt;
+  if (state.dashTimer > 0) state.dashTimer -= dt;
+  if (state.speedBoostTimer > 0) state.speedBoostTimer -= dt;
+  if (state.shakeTimer > 0) state.shakeTimer -= dt;
+
+  // Input axes
+  let inX = 0;
+  let inZ = 0;
+  if (state.keys['KeyA'] || state.keys['ArrowLeft']) inX -= 1;
+  if (state.keys['KeyD'] || state.keys['ArrowRight']) inX += 1;
+  if (state.keys['KeyW'] || state.keys['ArrowUp']) inZ -= 1;
+  if (state.keys['KeyS'] || state.keys['ArrowDown']) inZ += 1;
+
+  // Auto-assist gentle forward momentum if dashing
+  if (state.dashTimer > 0) inZ = -1;
+
+  // Drunkness sinusoidal wobble
+  const drunkRatio = state.drunkness / 100;
+  const wobbleX = Math.sin(state.elapsed * 3.1) * drunkRatio * 4.4;
+
+  // Occasional hiccup micro-hop
+  if (state.drunkness > 35 && player.onGround) {
+    state.hiccupTimer -= dt;
+    if (state.hiccupTimer <= 0) {
+      state.hiccupTimer = 3.2 + Math.random() * 2.8 - drunkRatio * 1.2;
+      player.vel.y = 4.2;
+      player.onGround = false;
+      audio.playHiccup();
+      spawnBubble(leadCoach, '*Hic!*', 1.2);
+    }
+  }
+
+  // Hurricane Wind Gusts in Zone 2
+  if (state.currentZone === 2) {
+    state.windTimer -= dt;
+    if (state.windTimer <= 0) {
+      state.windActive = !state.windActive;
+      if (state.windActive) {
+        state.windDir = Math.random() < 0.5 ? -1 : 1;
+        state.windTimer = 3.5;
+        audio.playWind();
+        windBanner.style.display = 'block';
+        windBanner.textContent = state.windDir > 0
+          ? '🌪️ HURRICANE GUST → PUSHING RIGHT!'
+          : '🌪️ HURRICANE GUST ← PUSHING LEFT!';
+      } else {
+        state.windTimer = 5.5;
+        windBanner.style.display = 'none';
+      }
+    }
+  } else {
+    state.windActive = false;
+    windBanner.style.display = 'none';
+  }
+
+  const windForceX = state.windActive ? state.windDir * 5.2 : 0;
+
+  // Speed calculation
+  let forwardSpeed = 12.2;
+  if (state.speedBoostTimer > 0) forwardSpeed *= 1.38;
+  if (state.dashTimer > 0) forwardSpeed *= 1.75;
+
+  const lateralSpeed = 9.2;
+  player.vel.x = inX * lateralSpeed + wobbleX + windForceX;
+  player.vel.z = inZ * forwardSpeed;
+
+  // Hazard checks (conveyors & mojito puddles)
+  for (const h of hazards) {
+    if (h.cooldown > 0) h.cooldown -= dt;
+    const dx = Math.abs(player.pos.x - h.mesh.position.x);
+    const dz = Math.abs(player.pos.z - h.mesh.position.z);
+    if (dx < h.halfW + 0.35 && dz < h.halfD + 0.35 && player.pos.y < 0.35) {
+      if (h.type === 'conveyor') {
+        player.vel.z += h.dir * 5.5;
+      } else if (h.type === 'mojito' && h.cooldown <= 0) {
+        h.cooldown = 1.6;
+        state.drunkness = Math.min(100, state.drunkness + 10);
+        audio.playRum();
+        spawnBubble(follower2, 'Ooh, Mojito puddle!!', 1.8);
+      }
+    }
+  }
+
+  // Gravity & vertical movement
+  player.vel.y -= 26.0 * dt;
+  player.pos.x += player.vel.x * dt;
+  player.pos.y += player.vel.y * dt;
+  player.pos.z += player.vel.z * dt;
+
+  // Clamp X & Z bounds
+  player.pos.x = THREE.MathUtils.clamp(player.pos.x, -LANE_HALF_WIDTH, LANE_HALF_WIDTH);
+  player.pos.z = THREE.MathUtils.clamp(player.pos.z, -COURSE_LENGTH, 2);
+
+  if (player.pos.y <= 0) {
+    player.pos.y = 0;
+    player.vel.y = 0;
+    player.onGround = true;
+  }
+
+  // Update Lead Coach visual & limb animation
+  leadCoach.position.copy(player.pos);
+  const moveMag = Math.hypot(player.vel.x, player.vel.z);
+  player.animTime += dt * (moveMag > 1 ? 12 : 3);
+  const swing = moveMag > 1 ? Math.sin(player.animTime) * 0.65 : 0;
+  leadCoach.userData.leftLeg.rotation.x = swing;
+  leadCoach.userData.rightLeg.rotation.x = -swing;
+  leadCoach.userData.leftArm.rotation.x = -swing * 0.8;
+  leadCoach.userData.rightArm.rotation.x = swing * 0.8;
+  leadCoach.rotation.z = -player.vel.x * 0.02 + Math.sin(state.elapsed * 4) * drunkRatio * 0.1;
+
+  // Blink during invulnerability
+  leadCoach.visible = state.invulnTimer <= 0 || Math.floor(state.invulnTimer * 14) % 2 === 0;
+
+  // Record trail for follower coaches
+  player.trail.unshift({
+    x: player.pos.x,
+    y: player.pos.y,
+    z: player.pos.z,
+    rotZ: leadCoach.rotation.z,
+  });
+  if (player.trail.length > 48) player.trail.pop();
+
+  // Position 2 Follower Coaches in mini conga-line / staggered V-formation
+  const f1Sample = player.trail[Math.min(12, player.trail.length - 1)];
+  const f2Sample = player.trail[Math.min(24, player.trail.length - 1)];
+  if (f1Sample) {
+    follower1.position.set(f1Sample.x - 1.05, f1Sample.y, f1Sample.z + 1.35);
+    follower1.rotation.z = f1Sample.rotZ * 1.25;
+    follower1.userData.leftLeg.rotation.x = -swing;
+    follower1.userData.rightLeg.rotation.x = swing;
+  }
+  if (f2Sample) {
+    follower2.position.set(f2Sample.x + 1.05, f2Sample.y, f2Sample.z + 2.25);
+    follower2.rotation.z = -f2Sample.rotZ * 1.25;
+    follower2.userData.leftLeg.rotation.x = swing;
+    follower2.userData.rightLeg.rotation.x = -swing;
+  }
+
+  // Update Obstacles & AABB Collisions
+  const pHalfW = 0.42;
+  const pHalfH = 1.05;
+  const pHalfD = 0.35;
+  const pCenterY = player.pos.y + pHalfH;
+
+  for (const obs of obstacles) {
+    if (!obs.active) continue;
+
+    if (obs.type === 'barrel') {
+      obs.mesh.position.x += obs.speed * dt;
+      obs.mesh.rotation.x += obs.speed * dt * 1.4;
+      if (obs.mesh.position.x > 6.8 || obs.mesh.position.x < -6.8) obs.speed *= -1;
+    } else if (obs.type === 'gantt') {
+      obs.mesh.position.x = Math.sin(state.elapsed * obs.speed + obs.phase) * 4.6;
+    } else if (obs.type === 'bureaucrat') {
+      obs.mesh.position.x += obs.speed * obs.dir * dt;
+      if (obs.mesh.position.x > 6.2) obs.dir = -1;
+      if (obs.mesh.position.x < -6.2) obs.dir = 1;
+      obs.mesh.position.y = Math.abs(Math.sin(state.elapsed * 7)) * 0.14;
+    }
+
+    // AABB check
+    const oPos = obs.mesh.position;
+    const hitX = Math.abs(player.pos.x - oPos.x) < (pHalfW + obs.halfW);
+    const hitY = Math.abs(pCenterY - oPos.y) < (pHalfH + obs.halfH);
+    const hitZ = Math.abs(player.pos.z - oPos.z) < (pHalfD + obs.halfD);
+
+    if (hitX && hitY && hitZ) {
+      if (obs.type === 'airportsign') {
+        // Always smash through the CLOSED FOR 3 WEEKS sign!
+        obs.active = false;
+        obs.mesh.visible = false;
+        state.score += 250;
+        audio.playSmash();
+        spawnDebris(oPos, 0xc91f28, 22);
+        spawnBubble(leadCoach, '3 WEEKS?! WE HAVE PI PLANNING!!', 2.4);
+      } else if (state.dashTimer > 0) {
+        // Agile Pivot Dash smashes obstacles!
+        obs.active = false;
+        obs.mesh.visible = false;
+        state.score += 150;
+        audio.playSmash();
+        spawnDebris(oPos, obs.type === 'redtape' ? 0xc91f28 : 0xf4b942, 16);
+        spawnBubble(leadCoach, 'SCRUM SMASH! +150', 1.8);
+      } else if (state.invulnTimer <= 0) {
+        state.invulnTimer = 1.5;
+        state.shakeTimer = 0.35;
+        state.stamps -= 1;
+        state.timeLeft = Math.max(0, state.timeLeft - 3);
+        player.pos.z += 2.2;
+        if (obs.type === 'bureaucrat') {
+          audio.playStamp();
+          spawnBubble(obs.mesh, obs.quote || 'NO SPRINTS ALLOWED!', 2.5, true, 2.6);
+        } else {
+          audio.playCrash();
+          spawnBubble(leadCoach, 'Oof! Waterfall obstacle!', 1.8);
+        }
+        if (state.stamps <= 0) {
+          triggerLose('Stamped 5 times by the 5-Year Planning Committee! You are now assigned to a 2026–2031 Gantt Chart.');
+          return;
+        }
+      }
+    }
+  }
+
+  // Update Collectibles
+  for (const col of collectibles) {
+    if (col.collected) continue;
+    col.mesh.rotation.y += dt * 2.4;
+    col.mesh.position.y = col.baseY + Math.sin(state.elapsed * 3.5 + col.phase) * 0.16;
+
+    const dx = Math.abs(player.pos.x - col.mesh.position.x);
+    const dy = Math.abs((player.pos.y + 1.0) - col.mesh.position.y);
+    const dz = Math.abs(player.pos.z - col.mesh.position.z);
+    if (dx < 0.95 && dy < 1.2 && dz < 0.95) {
+      col.collected = true;
+      col.mesh.visible = false;
+      if (col.type === 'sticky') {
+        state.score += 50;
+        state.stickiesCollected++;
+        state.dashCharge = Math.min(100, state.dashCharge + 25);
+        audio.playStickyNote();
+      } else if (col.type === 'cafecito') {
+        state.score += 100;
+        state.cafecitosSipped++;
+        state.drunkness = Math.max(0, state.drunkness - 25);
+        state.speedBoostTimer = 3.5;
+        audio.playEspresso();
+        spawnBubble(leadCoach, 'Cafecito! Sober & caffeinated!', 2.0);
+      } else if (col.type === 'rum') {
+        state.score += 200;
+        state.rumConsumed++;
+        state.drunkness = Math.min(100, state.drunkness + 20);
+        audio.playRum();
+        spawnBubble(leadCoach, rumQuotes[state.rumConsumed % rumQuotes.length], 2.5);
+      }
+    }
+  }
+
+  // Win check at PetQuest Charter Plane
+  if (player.pos.z <= -290) {
+    state.score += Math.round(state.timeLeft * 15);
+    triggerWin();
+    return;
+  }
+
+  // Update HUD
+  const distM = Math.min(COURSE_LENGTH, Math.max(0, Math.round(-player.pos.z)));
+  distText.textContent = `${distM}m / ${COURSE_LENGTH}m`;
+  distFill.style.width = `${(distM / COURSE_LENGTH) * 100}%`;
+  timerText.textContent = state.timeLeft.toFixed(1) + 's';
+  timerText.style.color = state.timeLeft < 15 ? '#c91f28' : '#1f1a17';
+  drunkPct.textContent = `${Math.round(state.drunkness)}%`;
+  drunkFill.style.width = `${state.drunkness}%`;
+  dashStatus.textContent = state.dashCharge >= 100 ? 'READY! [SHIFT]' : `(${Math.round(state.dashCharge)}%)`;
+  dashFill.style.width = `${state.dashCharge}%`;
+  dashCard.classList.toggle('dash-ready', state.dashCharge >= 100);
+  stampsText.textContent = `${state.stamps} / 5`;
+  scoreText.textContent = String(state.score);
+}
+
+/* ============================================================================
+   11. MAIN ANIMATION LOOP
+   ============================================================================ */
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // Scroll conveyor textures
+  for (const c of conveyorTexes) {
+    c.tex.offset.y -= dt * 1.4 * c.dir;
+  }
+
+  // Spin plane propellers & ATC radar
+  for (const p of planeProps) p.rotation.x += dt * 24;
+  if (radarDish) radarDish.rotation.y += dt * 1.8;
+
+  // Pulse runway lights
+  for (const rl of runwayLights) {
+    const on = Math.sin(clock.elapsedTime * 5 + rl.phase) > 0;
+    rl.mesh.visible = on;
+  }
+
+  // Sway palm trees
+  const windMult = state.windActive ? 2.8 : 1.0;
+  for (const pt of palmTrees) {
+    pt.mesh.rotation.z = Math.sin(clock.elapsedTime * 2.5 * windMult + pt.basePhase) * 0.09 * windMult;
+  }
+
+  // Move vintage cruiser cars
+  for (const mc of movingCars) {
+    mc.mesh.position.x += mc.speed * mc.dir * dt;
+    if (mc.mesh.position.x > mc.maxX) { mc.dir = -1; mc.mesh.rotation.y = Math.PI; }
+    if (mc.mesh.position.x < mc.minX) { mc.dir = 1; mc.mesh.rotation.y = 0; }
+  }
+
+  // Update rain particles
+  if (rainSystem && rainSystem.visible) {
+    rainSystem.position.z = player.pos.z - 12;
+    const posAttr = rainSystem.geometry.getAttribute('position');
+    for (let i = 0; i < posAttr.count; i++) {
+      let y = posAttr.getY(i) - dt * 22;
+      if (y < 0) y = 16;
+      posAttr.setY(i, y);
+    }
+    posAttr.needsUpdate = true;
+  }
+
+  // Update wind streaks
+  for (const ws of windStreaks) {
+    ws.mesh.visible = state.windActive && state.mode === 'playing';
+    if (ws.mesh.visible) {
+      ws.x += state.windDir * dt * 28;
+      if (ws.x > 12) ws.x = -12;
+      if (ws.x < -12) ws.x = 12;
+      ws.mesh.position.set(ws.x, ws.offsetY, player.pos.z + ws.offsetZ);
+    }
+  }
+
+  // Update shatter debris
+  for (let i = debrisParticles.length - 1; i >= 0; i--) {
+    const d = debrisParticles[i];
+    d.life -= dt;
+    if (d.life <= 0) {
+      dynamicGroup.remove(d.mesh);
+      debrisParticles.splice(i, 1);
+      continue;
+    }
+    d.vel.y -= 18 * dt;
+    d.mesh.position.addScaledVector(d.vel, dt);
+    d.mesh.rotation.x += d.rotVel.x * dt;
+    d.mesh.rotation.y += d.rotVel.y * dt;
+  }
+
+  if (state.mode === 'playing') {
+    updatePlaying(dt);
+    updateAtmosphere(dt);
+
+    // Smooth third-person follow camera + drunk Dutch-angle roll
+    const targetCamPos = new THREE.Vector3(
+      player.pos.x * 0.65,
+      player.pos.y + 4.4,
+      player.pos.z + 8.6
+    );
+    if (state.shakeTimer > 0) {
+      targetCamPos.x += (Math.random() - 0.5) * 0.45;
+      targetCamPos.y += (Math.random() - 0.5) * 0.45;
+    }
+    camera.position.lerp(targetCamPos, Math.min(1, dt * 8.5));
+    camera.lookAt(player.pos.x * 0.5, player.pos.y + 1.6, player.pos.z - 7.5);
+    camera.rotation.z += Math.sin(state.elapsed * 2.1) * (state.drunkness / 100) * 0.075;
+
+    dirLight.position.set(player.pos.x + 12, 22, player.pos.z + 12);
+    dirLight.target.position.copy(player.pos);
+  } else if (state.mode === 'start') {
+    // Gentle scenic camera orbit on Start Screen
+    const t = clock.elapsedTime * 0.35;
+    camera.position.set(Math.sin(t) * 6.5, 4.6, 5.5 + Math.cos(t) * 2.0);
+    camera.lookAt(0, 1.5, -14);
+  }
+
+  updateBubbles(dt);
+  renderer.render(scene, camera);
+}
+
+// Initial idle scene render setup
+populateCourse();
+animate();
+</script>
+</body>
+</html>
