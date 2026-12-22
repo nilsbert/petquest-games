@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#14081c" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎸</text></svg>" />
+  <title>JERA ON AIR VI — GTA Festival Survival</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Space+Grotesk:wght@500;700&family=Pricedown&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --coral: #ff6b6b;
+      --sunset: #ff9a5a;
+      --magenta: #ff2e97;
+      --violet: #7b2cff;
+      --aqua: #2ce8d8;
+      --gold: #ffd45a;
+      --weed: #6bff4e;
+      --danger: #ff3355;
+      --police: #1e88ff;
+      --ink: #12071b;
+      --glass: rgba(16, 8, 28, 0.78);
+      --glass-border: rgba(255, 165, 130, 0.34);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #14081c;
+      color: #fff6f0;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    #bubble-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      max-width: 185px;
+      padding: 4px 9px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      background: rgba(18, 8, 28, 0.9);
+      color: #fff7ed;
+      border: 1.5px solid var(--sunset);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .speech-bubble.nils { border-color: #ff4d4d; background: rgba(48, 8, 18, 0.92); color: #ffe8e8; }
+    .speech-bubble.axel { border-color: #ff9c2e; background: rgba(42, 22, 6, 0.92); color: #fff1cc; }
+    .speech-bubble.kim { border-color: #ffd45a; background: rgba(34, 24, 6, 0.92); color: #fff9db; }
+    .speech-bubble.florian { border-color: #ff2e97; background: rgba(34, 6, 26, 0.92); color: #ffe3f1; }
+    .speech-bubble.police { border-color: #2992ff; background: rgba(8, 20, 48, 0.94); color: #dceeff; }
+    .speech-bubble.elephant { border-color: #6bff4e; background: rgba(12, 34, 14, 0.92); color: #d8ffcf; }
+    .speech-bubble.girl { border-color: #ff69c0; background: rgba(42, 10, 34, 0.9); color: #ffe3f4; }
+
+    /* ================================================================
+       HUD (GTA 6 Vice-Sunset Glassmorphism, iPhone Safe-Area Aware)
+    ================================================================ */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+    #hud.active { display: block; }
+
+    .gta-top-bar {
+      position: absolute;
+      top: calc(8px + var(--safe-top));
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .stat-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 5px 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .stat-cell {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      min-width: 0;
+      padding-right: 6px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .stat-cell:last-child { border-right: none; padding-right: 0; }
+
+    .stat-k {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sunset);
+      opacity: 0.92;
+      white-space: nowrap;
+    }
+    .stat-v {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(16px, 4vw, 22px);
+      letter-spacing: 0.04em;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .stat-v.score { color: var(--gold); }
+    .stat-v.beer { color: #ffd97d; }
+    .stat-v.overload { color: #ff4f6a; animation: pulseWarn 0.55s infinite alternate; }
+    @keyframes pulseWarn { from { opacity: 1; transform: scale(1); } to { opacity: 0.72; transform: scale(1.06); } }
+
+    .meter-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 58px;
+      max-width: 112px;
+    }
+    .meter-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .meter-row span {
+      font-size: 9px;
+      font-weight: 700;
+      width: 13px;
+      text-align: center;
+    }
+    .meter-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      transition: width 0.14s linear;
+    }
+    .meter-fill.vibe { background: linear-gradient(90deg, #ff5e78, #ffd45a, #2ce8d8); }
+    .meter-fill.weed { background: linear-gradient(90deg, #3fd15d, #a5ff3a, #ff2e97); width: 0%; }
+
+    .wanted-box {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 13px;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    .star { color: rgba(255, 255, 255, 0.18); transition: color 0.15s ease, transform 0.2s ease; }
+    .star.lit { color: #ffd45a; text-shadow: 0 0 8px rgba(255, 212, 90, 0.85); }
+    .star.siren { animation: starSiren 0.35s infinite alternate; }
+    @keyframes starSiren {
+      from { color: #2ca0ff; text-shadow: 0 0 10px #2ca0ff; }
+      to { color: #ff3355; text-shadow: 0 0 10px #ff3355; }
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+    .icon-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: #fff;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 0;
+    }
+    .icon-pill:active { transform: scale(0.92); }
+
+    /* Second row: Minimap + Mission / Radio Banner */
+    .minimap-wrap {
+      position: absolute;
+      top: calc(56px + var(--safe-top));
+      left: calc(10px + var(--safe-left));
+      width: 96px;
+      height: 96px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 178, 128, 0.58);
+      background: rgba(16, 12, 26, 0.88);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+      pointer-events: auto;
+    }
+    #minimap-canvas { width: 100%; height: 100%; display: block; }
+    .minimap-label {
+      position: absolute;
+      bottom: 2px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 240, 224, 0.86);
+      text-shadow: 0 1px 3px #000;
+      pointer-events: none;
+    }
+
+    .mission-stack {
+      position: absolute;
+      top: calc(56px + var(--safe-top));
+      left: calc(114px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .mission-chip {
+      max-width: 280px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(18, 8, 28, 0.82);
+      border: 1px solid rgba(255, 212, 90, 0.48);
+      border-left: 3px solid var(--gold);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-align: left;
+      width: fit-content;
+    }
+    .mission-tag {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .mission-text {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff6f0;
+    }
+
+    .event-chip {
+      display: none;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, rgba(255, 46, 151, 0.92), rgba(255, 107, 107, 0.92));
+      color: #fff;
+      border: 1px solid rgba(255, 232, 180, 0.7);
+      box-shadow: 0 0 18px rgba(255, 46, 151, 0.55);
+      animation: pulseWarn 0.6s infinite alternate;
+    }
+    .event-chip.show { display: inline-flex; align-items: center; gap: 4px; }
+    .event-chip.coffee { background: linear-gradient(90deg, #ff8c1a, #c25500); box-shadow: 0 0 14px rgba(255,140,26,0.5); }
+    .event-chip.weed { background: linear-gradient(90deg, #2fb836, #7a29ff); box-shadow: 0 0 14px rgba(107,255,78,0.45); }
+
+    /* Social Feed Toast (GTA 6 Viral Feed) */
+    #social-toast {
+      position: fixed;
+      left: 50%;
+      top: calc(164px + var(--safe-top));
+      transform: translate(-50%, -14px) scale(0.95);
+      z-index: 16;
+      opacity: 0;
+      pointer-events: none;
+      width: min(300px, calc(100vw - 28px));
+      background: rgba(16, 8, 28, 0.9);
+      border: 1px solid rgba(255, 46, 151, 0.55);
+      border-radius: 14px;
+      padding: 7px 11px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #social-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .social-handle {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--aqua);
+      letter-spacing: 0.04em;
+    }
+    .social-body {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fff6f0;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    /* Big Center Banner (Mission Passed / Suicidal Tendencies / Wasted) */
+    #center-banner {
+      position: fixed;
+      left: 50%;
+      top: 40%;
+      transform: translate(-50%, -50%) scale(0.75);
+      z-index: 22;
+      opacity: 0;
+      pointer-events: none;
+      text-align: center;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+      padding: 10px 22px;
+      border-radius: 14px;
+      background: rgba(12, 5, 22, 0.72);
+      border: 2px solid var(--gold);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #center-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    #center-banner .cb-main {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(28px, 7vw, 48px);
+      letter-spacing: 0.06em;
+      line-height: 0.98;
+      background: linear-gradient(180deg, #fff8d6 0%, #ffd45a 55%, #ff6b6b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.8));
+    }
+    #center-banner .cb-sub {
+      font-size: clamp(11px, 2.8vw, 15px);
+      font-weight: 700;
+      color: var(--aqua);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* Leader Badge (Bottom Center above safe area) */
+    .leader-pill {
+      position: absolute;
+      bottom: calc(10px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(16, 8, 28, 0.78);
+      border: 1px solid rgba(255, 178, 128, 0.35);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #fff6f0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ================================================================
+       MOBILE TOUCH CONTROLS (iPhone Portrait & Landscape Ergonomics)
+    ================================================================ */
+    #controls {
+      position: fixed;
+      inset: 0;
+      z-index: 18;
+      pointer-events: none;
+      display: none;
+    }
+    #controls.active { display: block; }
+
+    #joy-zone {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 44vw;
+      max-width: 240px;
+      height: 40vh;
+      max-height: 230px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    #joy-base {
+      position: absolute;
+      left: calc(18px + var(--safe-left));
+      bottom: calc(24px + var(--safe-bottom));
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(18, 8, 30, 0.48) 100%);
+      border: 2px solid rgba(255, 180, 140, 0.45);
+      box-shadow: inset 0 0 18px rgba(255, 46, 151, 0.16);
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    #joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe6d5, #ff6b6b 55%, #b21f66 100%);
+      border: 2px solid #fff4ea;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    .action-pad {
+      position: absolute;
+      right: calc(12px + var(--safe-right));
+      bottom: calc(22px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(2, 62px);
+      grid-template-rows: repeat(2, 62px);
+      gap: 9px;
+      pointer-events: none;
+    }
+    .act-btn {
+      pointer-events: auto;
+      touch-action: none;
+      border: 2px solid rgba(255, 214, 180, 0.62);
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(36, 14, 52, 0.86), rgba(14, 6, 26, 0.92));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+      padding: 0;
+    }
+    .act-btn:active, .act-btn.pressed {
+      transform: scale(0.91);
+    }
+    .act-btn .ico { font-size: 20px; line-height: 1; }
+    .act-btn .lbl {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #ffe8d6;
+      max-width: 56px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .act-btn.primary {
+      background: linear-gradient(145deg, #ff7b54, #ff2e97);
+      border-color: #ffe9b8;
+      box-shadow: 0 6px 20px rgba(255, 46, 151, 0.45);
+    }
+    .act-btn.primary.highlight {
+      background: linear-gradient(145deg, #ffe066, #ff6b35);
+      color: #19070e;
+      animation: pulseWarn 0.55s infinite alternate;
+    }
+    .act-btn.primary.highlight .lbl { color: #19070e; }
+    .act-btn.aqua {
+      background: linear-gradient(145deg, #1b99a8, #2c3e80);
+      border-color: #7df9ff;
+    }
+    .act-btn.dash {
+      background: linear-gradient(145deg, #6d28d9, #be185d);
+      border-color: #f5b6ff;
+    }
+
+    .desktop-hints {
+      position: fixed;
+      bottom: calc(34px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 240, 228, 0.72);
+      background: rgba(12, 5, 22, 0.55);
+      padding: 3px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    @media (hover: none) and (pointer: coarse) {
+      .desktop-hints { display: none; }
+    }
+
+    /* ================================================================
+       TITLE, MINIGAME & GAMEOVER MODALS
+    ================================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      background: radial-gradient(circle at 50% 35%, rgba(255, 92, 128, 0.14), rgba(10, 4, 18, 0.74));
+      transition: opacity 0.3s ease;
+    }
+    .modal-backdrop.hidden {
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .gta-card {
+      width: min(500px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(165deg, rgba(24, 10, 38, 0.92) 0%, rgba(12, 5, 22, 0.95) 100%);
+      border: 1.5px solid rgba(255, 166, 128, 0.52);
+      border-radius: 22px;
+      padding: 20px 20px 18px;
+      text-align: center;
+      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.72), 0 0 40px rgba(255, 46, 151, 0.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .vi-eyebrow {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--aqua);
+      background: rgba(44, 232, 216, 0.12);
+      border: 1px solid rgba(44, 232, 216, 0.42);
+      margin-bottom: 8px;
+    }
+
+    .vi-logo {
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: clamp(40px, 11vw, 66px);
+      line-height: 0.88;
+      letter-spacing: 0.03em;
+      margin: 0;
+      background: linear-gradient(175deg, #fff5d6 0%, #ff9a5a 42%, #ff2e97 80%, #8a2be2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 18px rgba(255, 46, 151, 0.42));
+    }
+    .vi-sub {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffd4b8;
+      margin: 4px 0 12px;
+    }
+
+    .crew-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .crew-chip {
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 190, 150, 0.22);
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+    .crew-chip strong {
+      display: block;
+      font-size: 11.5px;
+      color: var(--gold);
+      margin-bottom: 1px;
+    }
+    .crew-chip span { color: #e2cde8; }
+
+    .goal-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .goal-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff2e6;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cta-btn {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-family: 'Bebas Neue', 'Oswald', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .cta-btn:active { transform: scale(0.96); }
+    .cta-btn.main {
+      background: linear-gradient(100deg, #ff7e47 0%, #ff2e97 55%, #7b2cff 100%);
+      box-shadow: 0 10px 28px rgba(255, 46, 151, 0.45);
+      border: 1.5px solid rgba(255, 232, 180, 0.72);
+    }
+    .cta-btn.alt {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(44, 232, 216, 0.55);
+      font-size: 17px;
+      padding: 9px 16px;
+      color: var(--aqua);
+    }
+
+    .hs-line {
+      margin-top: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    /* Axel 17.0g Coffee Minigame Overlay */
+    .scale-meter {
+      position: relative;
+      height: 36px;
+      border-radius: 12px;
+      background: #1a0c04;
+      border: 2px solid #ff9c2e;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+    .scale-sweet {
+      position: absolute;
+      left: 44%;
+      width: 12%;
+      top: 0;
+      bottom: 0;
+      background: rgba(107, 255, 78, 0.35);
+      border-left: 2px solid #6bff4e;
+      border-right: 2px solid #6bff4e;
+    }
+    .scale-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: #fff7ed;
+      box-shadow: 0 0 12px #ffd45a;
+      border-radius: 3px;
+      transform: translateX(-50%);
+    }
+    .scale-readout {
+      font-family: 'Bebas Neue', monospace;
+      font-size: 40px;
+      color: #ffd45a;
+      letter-spacing: 0.06em;
+    }
+
+    /* Kim's Police Dance & Sing Rhythm Escape Overlay */
+    #police-modal {
+      background: radial-gradient(circle at 50% 60%, rgba(30, 136, 255, 0.16), rgba(6, 6, 18, 0.72));
+    }
+    .police-card {
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, calc(100vw - 20px));
+      padding: 12px 14px 14px;
+      border-radius: 18px;
+      background: rgba(10, 12, 28, 0.9);
+      border: 2px solid #2ca0ff;
+      box-shadow: 0 0 36px rgba(44, 160, 255, 0.45), 0 0 36px rgba(255, 46, 99, 0.25);
+      text-align: center;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .police-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 0.08em;
+      color: #fff;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .police-sub {
+      font-size: 11px;
+      color: #a8dcff;
+      margin: 2px 0 8px;
+      font-weight: 700;
+    }
+    .rhythm-bar {
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .rhythm-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff2e97, #ffd45a, #6bff4e);
+      transition: width 0.12s ease;
+    }
+    .rhythm-prompt {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+      min-height: 18px;
+    }
+    .dance-pads {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .dance-pad {
+      height: 68px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, background 0.1s ease;
+    }
+    .dance-pad .d-ico { font-size: 24px; line-height: 1; }
+    .dance-pad .d-lbl { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; }
+    .dance-pad.target {
+      background: linear-gradient(155deg, #ffd45a, #ff2e97);
+      border-color: #fff;
+      color: #16061b;
+      transform: scale(1.07);
+      box-shadow: 0 0 22px rgba(255, 212, 90, 0.85);
+    }
+    .dance-pad:active { transform: scale(0.92); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .sum-cell {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+    .sum-k { font-size: 9px; font-weight: 700; color: var(--sunset); letter-spacing: 0.08em; }
+    .sum-v { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: #fff; }
+
+    /* Responsive tweaks for iPhone Portrait & Landscape */
+    @media (max-width: 520px) {
+      .stat-strip { padding: 4px 7px; gap: 5px; }
+      .stat-cell { padding-right: 5px; }
+      .meter-mini { min-width: 48px; }
+      .minimap-wrap { width: 88px; height: 88px; top: calc(52px + var(--safe-top)); }
+      .mission-stack { left: calc(104px + var(--safe-left)); top: calc(52px + var(--safe-top)); }
+      .mission-chip { padding: 4px 8px; max-width: 240px; }
+      .mission-text { font-size: 10px; }
+      .action-pad { grid-template-columns: repeat(2, 58px); grid-template-rows: repeat(2, 58px); gap: 8px; }
+      #joy-base { width: 100px; height: 100px; }
+      .leader-pill { bottom: calc(6px + var(--safe-bottom)); font-size: 9px; }
+    }
+    @media (max-height: 440px) {
+      .minimap-wrap { width: 80px; height: 80px; top: calc(48px + var(--safe-top)); }
+      .mission-stack { top: calc(48px + var(--safe-top)); left: calc(98px + var(--safe-left)); }
+      #joy-base { width: 92px; height: 92px; bottom: calc(14px + var(--safe-bottom)); }
+      .action-pad { grid-template-columns: repeat(2, 54px); grid-template-rows: repeat(2, 54px); gap: 7px; bottom: calc(14px + var(--safe-bottom)); }
+      .act-btn .ico { font-size: 18px; }
+      .leader-pill { display: none; }
+      .crew-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="bubble-layer"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="gta-top-bar">
+      <div class="stat-strip">
+        <div class="stat-cell">
+          <span class="stat-k">RESPECT</span>
+          <span class="stat-v score" id="hud-score">0</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-k">BEER</span>
+          <span class="stat-v beer" id="hud-beer">6/20</span>
+        </div>
+        <div class="meter-mini">
+          <div class="meter-row">
+            <span>🔥</span>
+            <div class="meter-track"><div class="meter-fill vibe" id="bar-vibe"></div></div>
+          </div>
+          <div class="meter-row">
+            <span>🌿</span>
+            <div class="meter-track"><div class="meter-fill weed" id="bar-weed"></div></div>
+          </div>
+        </div>
+        <div class="wanted-box" id="hud-wanted" aria-label="Wanted level">
+          <span class="star" id="star-1">★</span>
+          <span class="star" id="star-2">★</span>
+          <span class="star" id="star-3">★</span>
+        </div>
+      </div>
+      <div class="top-btns">
+        <button class="icon-pill" id="btn-radio" aria-label="Switch Radio">📻</button>
+        <button class="icon-pill" id="btn-mute" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+
+    <div class="minimap-wrap">
+      <canvas id="minimap-canvas" width="192" height="192"></canvas>
+      <div class="minimap-label" id="minimap-zone">CAMPING</div>
+    </div>
+
+    <div class="mission-stack">
+      <div class="mission-chip">
+        <div class="mission-tag" id="mission-tag">MISSION · GPS</div>
+        <div class="mission-text" id="mission-text">Drive to Supermarket &amp; overload Dutch beer!</div>
+      </div>
+      <div class="event-chip" id="chip-st">🤘 SUICIDAL TENDENCIES 3×</div>
+      <div class="event-chip coffee" id="chip-axel">☕ WAKE UP AXEL (17.0g)!</div>
+      <div class="event-chip weed" id="chip-elephant">🐘 WEED ELEPHANT NEARBY!</div>
+    </div>
+
+    <div class="leader-pill" id="leader-pill">👑 KIM · TROOPER BEER &amp; DANCE PRO</div>
+  </div>
+
+  <!-- GTA 6 Viral Social Feed Popup -->
+  <div id="social-toast">
+    <div class="social-handle" id="social-handle">@JeraFestLive</div>
+    <div class="social-body" id="social-body">Loading festival chaos...</div>
+  </div>
+
+  <!-- Center Dramatic Banner -->
+  <div id="center-banner">
+    <div class="cb-main" id="cb-main">JERA ON AIR</div>
+    <div class="cb-sub" id="cb-sub">YSSELSTEYN · NL</div>
+  </div>
+
+  <!-- Mobile Controls -->
+  <div id="controls">
+    <div id="joy-zone"></div>
+    <div id="joy-base"><div id="joy-knob"></div></div>
+    <div class="action-pad">
+      <button class="act-btn dash" id="btn-dash" aria-label="Dash or Drift">
+        <span class="ico" id="dash-ico">⚡</span>
+        <span class="lbl" id="dash-lbl">DASH</span>
+      </button>
+      <button class="act-btn aqua" id="btn-swap" aria-label="Swap Friend">
+        <span class="ico">🔄</span>
+        <span class="lbl" id="swap-lbl">KIM</span>
+      </button>
+      <button class="act-btn" id="btn-car" aria-label="Enter or Exit Car">
+        <span class="ico" id="car-ico">🚗</span>
+        <span class="lbl" id="car-lbl">CAR</span>
+      </button>
+      <button class="act-btn primary" id="btn-action" aria-label="Action">
+        <span class="ico" id="act-ico">🍺</span>
+        <span class="lbl" id="act-lbl">DRINK</span>
+      </button>
+    </div>
+    <div class="desktop-hints">WASD / Arrows: Move &amp; Drive · E / Space: Action · F: Car · Shift: Dash/Drift · Q: Swap · R: Radio</div>
+  </div>
+
+  <!-- Title Modal -->
+  <div class="modal-backdrop" id="title-modal">
+    <div class="gta-card">
+      <div class="vi-eyebrow">YSSELSTEYN · LIMBURG · NL</div>
+      <h1 class="vi-logo">JERA ON AIR VI</h1>
+      <div class="vi-sub">GTA 6 Festival Survival Edition</div>
+      <div class="crew-grid">
+        <div class="crew-chip"><strong>🍺 KIM</strong><span>Blond hair · Trooper can · Dance pro</span></div>
+        <div class="crew-chip"><strong>🤘 FLORIAN</strong><span>ST bandana · Tattoos · +25% stage pts</span></div>
+        <div class="crew-chip"><strong>☕ AXEL</strong><span>Orange shades · Fan · 17.0g coffee</span></div>
+        <div class="crew-chip"><strong>⛺ NILS (CAMP)</strong><span>Striped jersey · Pit Vipers · Beer boss</span></div>
+      </div>
+      <div class="goal-pills">
+        <span class="goal-pill">🎸 Suicidal Tendencies 3×</span>
+        <span class="goal-pill">🍟 Frituur</span>
+        <span class="goal-pill">🛒 Overload Car Beer</span>
+        <span class="goal-pill">🌿 Coffeeshop</span>
+        <span class="goal-pill">🎬 Bud Spencer Kino</span>
+        <span class="goal-pill">🐘 Weed Elephant</span>
+        <span class="goal-pill">🚔 Kim Dance Escape</span>
+      </div>
+      <div class="cta-row">
+        <button class="cta-btn main" id="btn-start-survival">PLAY FESTIVAL SURVIVAL 🔥</button>
+        <button class="cta-btn alt" id="btn-start-roam">ENDLESS FREE ROAM 🚗</button>
+      </div>
+      <div class="hs-line" id="title-hs">BEST RESPECT: 0</div>
+    </div>
+  </div>
+
+  <!-- Axel 17.0g Coffee Wake-Up Modal -->
+  <div class="modal-backdrop hidden" id="axel-modal">
+    <div class="gta-card" style="max-width:380px; border-color:#ff9c2e;">
+      <div class="vi-eyebrow" style="color:#ffbd69; border-color:#ff9c2e;">☕ DISTRACTED AT THE SCALE</div>
+      <h2 class="vi-logo" style="font-size:40px;">WAKE UP AXEL!</h2>
+      <div style="font-size:12px; color:#ffe3c4; margin-top:4px;">
+        He's stuck weighing exactly <strong>17.0g</strong> of coffee! Tap on green for <strong>PERFECT 17.0g (+350)</strong> or tap 3× to snap him awake!
+      </div>
+      <div class="scale-readout" id="axel-grams">17.0g</div>
+      <div class="scale-meter">
+        <div class="scale-sweet"></div>
+        <div class="scale-needle" id="axel-needle" style="left:50%;"></div>
+      </div>
+      <button class="cta-btn main" id="btn-axel-tap" style="width:100%;">TAP TO WEIGH &amp; WAKE! (0/3)</button>
+    </div>
+  </div>
+
+  <!-- Kim's Police Dance & Sing Escape Overlay -->
+  <div class="modal-backdrop hidden" id="police-modal">
+    <div class="police-card">
+      <h2 class="police-title"><span>🚨</span> RIJBEWIJS &amp; BIERCONTROLE! <span>🚔</span></h2>
+      <div class="police-sub" id="police-sub">Politie: "Show me your license!" — KIM, DANCE &amp; SING TO ESCAPE!</div>
+      <div class="rhythm-bar"><div class="rhythm-fill" id="rhythm-fill"></div></div>
+      <div class="rhythm-prompt" id="rhythm-prompt">GET READY...</div>
+      <div class="dance-pads">
+        <button class="dance-pad" data-lane="0"><span class="d-ico">🕺</span><span class="d-lbl">GROOVE</span></button>
+        <button class="dance-pad" data-lane="1"><span class="d-ico">🎤</span><span class="d-lbl">SING</span></button>
+        <button class="dance-pad" data-lane="2"><span class="d-ico">🤘</span><span class="d-lbl">SHRED</span></button>
+        <button class="dance-pad" data-lane="3"><span class="d-ico">💃</span><span class="d-lbl">SPIN</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop hidden" id="gameover-modal">
+    <div class="gta-card">
+      <div class="vi-eyebrow" id="go-tag" style="color:#ff5e78; border-color:#ff5e78;">SURVIVAL OVER</div>
+      <h2 class="vi-logo" id="go-title" style="font-size:52px;">GREENED OUT!</h2>
+      <div style="font-size:13px; color:#f2d8ee; margin:6px 0 8px;" id="go-quote">
+        "The Weed Elephant got you — Nils is still dancing at Camp!"
+      </div>
+      <div class="summary-grid">
+        <div class="sum-cell"><div class="sum-k">RESPECT</div><div class="sum-v" id="go-score">0</div></div>
+        <div class="sum-cell"><div class="sum-k">BEER HAULED</div><div class="sum-v" id="go-beer">0</div></div>
+        <div class="sum-cell"><div class="sum-k">BEST</div><div class="sum-v" id="go-best" style="color:#ffd45a;">0</div></div>
+      </div>
+      <div class="cta-row">
+        <button class="cta-btn main" id="btn-retry">RUN JERA AGAIN 🔥</button>
+        <button class="cta-btn alt" id="btn-retry-roam">SWITCH TO FREE ROAM 🚗</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. SHARED WORLD DATA (Single Source of Truth for 3D, Colliders & Minimap)
+    // =========================================================================
+    const WORLD_HALF = 212;
+    const ROADS = [
+      { x1: -170, z1: 12, x2: 175, z2: 12, w: 16, name: 'Zeilbergseweg' },
+      { x1: -145, z1: 12, x2: -145, z2: 162, w: 14, name: 'Supermarkt Ln' },
+      { x1: 135, z1: 12, x2: 135, z2: 162, w: 14, name: 'Camping / Coffeeshop Rd' },
+      { x1: -152, z1: 155, x2: 142, z2: 155, w: 14, name: 'Venray Ring' },
+      { x1: 0, z1: 12, x2: 0, z2: 155, w: 12, name: 'Frituur St' }
+    ];
+
+    const ZONES = {
+      eagle: { id: 'eagle', label: 'EAGLE STAGE', short: '🎸', color: '#ff2e97', x: 0, z: -136, r: 28 },
+      vulture: { id: 'vulture', label: 'VULTURE STAGE', short: '🤘', color: '#a855f7', x: -74, z: -98, r: 19 },
+      hawk: { id: 'hawk', label: 'HAWK STAGE', short: '⚡', color: '#fb7185', x: 68, z: -98, r: 19 },
+      cinema: { id: 'cinema', label: 'FESTIVAL KINO', short: '🎬', color: '#ffd45a', x: -74, z: -36, r: 20 },
+      patio: { id: 'patio', label: 'DE HAAS PATIO', short: '🍺', color: '#38bdf8', x: 44, z: -44, r: 16 },
+      camp: { id: 'camp', label: 'CAMP · NILS', short: '⛺', color: '#ff6b6b', x: 138, z: 32, r: 13 },
+      unload: { id: 'unload', label: 'BEER UNLOAD', short: '📦', color: '#ffd45a', x: 134, z: 54, r: 13 },
+      frituur: { id: 'frituur', label: 'FRITUUR', short: '🍟', color: '#ff9f1c', x: 28, z: 38, r: 13 },
+      supermarket: { id: 'supermarket', label: 'SUPERMARKT', short: '🛒', color: '#2ce8d8', x: -124, z: 132, r: 15 },
+      coffeeshop: { id: 'coffeeshop', label: 'COFFEESHOP', short: '🌿', color: '#6bff4e', x: 146, z: 132, r: 13 }
+    };
+
+    const BUILDING_COLLIDERS = []; // { minX, maxX, minZ, maxZ, blocksFoot }
+    function addBoxCollider(cx, cz, sx, sz, blocksFoot = true) {
+      BUILDING_COLLIDERS.push({
+        minX: cx - sx * 0.5,
+        maxX: cx + sx * 0.5,
+        minZ: cz - sz * 0.5,
+        maxZ: cz + sz * 0.5,
+        blocksFoot
+      });
+    }
+
+    const CREW_INFO = [
+      { id: 'kim', name: 'KIM', badge: '👑 KIM · TROOPER BEER & DANCE PRO', color: '#ffd45a' },
+      { id: 'florian', name: 'FLORIAN', badge: '🤘 FLORIAN · ST BANDANA (+25% STAGE)', color: '#ff2e97' },
+      { id: 'axel', name: 'AXEL', badge: '☕ AXEL · ORANGE SHADES & 17g COFFEE', color: '#ff9c2e' }
+    ];
+
+    const RADIO_STATIONS = ['JERA PUNK FM', 'VICE SUNSET FM', 'BUD & TERENCE FM', 'RADIO OFF'];
+
+    // =========================================================================
+    // 2. PROCEDURAL WEBAUDIO ENGINE (Live Stages, GTA Radio & Festival SFX)
+    // =========================================================================
+    class FestivalAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.radioIdx = 0;
+        this.musicTimer = null;
+        this.step = 0;
+        this.engineOsc = null;
+        this.engineGain = null;
+        this.sirenOsc = null;
+        this.sirenGain = null;
+        this.sirenPhase = 0;
+        this.activeContext = {
+          zone: 'camp',
+          inCar: false,
+          speed: 0,
+          suicidalLive: false,
+          policeChase: false,
+          distEagle: 99,
+          distCinema: 99
+        };
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          // Engine drone
+          this.engineOsc = this.ctx.createOscillator();
+          this.engineGain = this.ctx.createGain();
+          const engFilter = this.ctx.createBiquadFilter();
+          engFilter.type = 'lowpass';
+          engFilter.frequency.value = 180;
+          this.engineOsc.type = 'sawtooth';
+          this.engineOsc.frequency.value = 46;
+          this.engineGain.gain.value = 0.0001;
+          this.engineOsc.connect(engFilter);
+          engFilter.connect(this.engineGain);
+          this.engineGain.connect(this.ctx.destination);
+          this.engineOsc.start();
+          // Dutch Politie two-tone siren
+          this.sirenOsc = this.ctx.createOscillator();
+          this.sirenGain = this.ctx.createGain();
+          this.sirenOsc.type = 'triangle';
+          this.sirenOsc.frequency.value = 440;
+          this.sirenGain.gain.value = 0.0001;
+          this.sirenOsc.connect(this.sirenGain);
+          this.sirenGain.connect(this.ctx.destination);
+          this.sirenOsc.start();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        if (!this.musicTimer) this.startLoop();
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted && this.engineGain && this.sirenGain && this.ctx) {
+          this.engineGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+          this.sirenGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.05);
+        }
+        return this.muted;
+      }
+
+      cycleRadio() {
+        this.radioIdx = (this.radioIdx + 1) % RADIO_STATIONS.length;
+        return RADIO_STATIONS[this.radioIdx];
+      }
+
+      updateContinuous(dt) {
+        if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const targetEng = this.activeContext.inCar ? (0.025 + Math.min(0.055, this.activeContext.speed * 0.0022)) : 0.0001;
+        this.engineGain.gain.setTargetAtTime(targetEng, now, 0.08);
+        this.engineOsc.frequency.setTargetAtTime(42 + this.activeContext.speed * 3.8, now, 0.08);
+
+        if (this.activeContext.policeChase) {
+          this.sirenPhase += dt * 1.9;
+          const hi = Math.sin(this.sirenPhase * Math.PI * 2) > 0;
+          this.sirenOsc.frequency.setTargetAtTime(hi ? 660 : 495, now, 0.03);
+          this.sirenGain.gain.setTargetAtTime(0.035, now, 0.08);
+        } else {
+          this.sirenGain.gain.setTargetAtTime(0.0001, now, 0.08);
+        }
+      }
+
+      tone(freq, dur, type = 'sawtooth', vol = 0.05, slide = null, delay = 0) {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slide), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      noise(dur, vol = 0.05, filterFreq = 1800) {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const len = Math.floor(this.ctx.sampleRate * dur);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.value = filterFreq;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(vol, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(this.ctx.destination);
+        src.start();
+      }
+
+      startLoop() {
+        const punkRiff = [110, 110, 130.8, 110, 146.8, 146.8, 130.8, 98];
+        const viceSynth = [261.6, 329.6, 392, 329.6, 220, 261.6, 329.6, 293.6];
+        const budMelody = [392, 440, 493.8, 587.3, 523.2, 493.8, 440, 392];
+
+        this.musicTimer = setInterval(() => {
+          if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+          const s = this.step++;
+          const ac = this.activeContext;
+
+          // Determine music mode: proximity to Eagle Stage / Cinema or Car Radio
+          if (ac.distEagle < 55) {
+            const gain = Math.max(0.015, (1 - ac.distEagle / 55) * (ac.suicidalLive ? 0.065 : 0.042));
+            const root = punkRiff[s % punkRiff.length];
+            this.tone(root, 0.13, 'sawtooth', gain, root * 0.98);
+            this.tone(root * 1.5, 0.11, 'square', gain * 0.55);
+            if (s % 2 === 0) this.tone(115, 0.07, 'sine', gain * 1.4, 42); // Kick
+            if (s % 4 === 2) this.noise(0.07, gain * 0.85, 2200); // Snare
+            if (ac.suicidalLive && s % 4 === 0) {
+              this.tone(root * 4, 0.09, 'sawtooth', gain * 0.55); // Crossover lead!
+            }
+          } else if (ac.distCinema < 36) {
+            const note = budMelody[s % budMelody.length];
+            if (s % 2 === 0) this.tone(note, 0.18, 'triangle', 0.042);
+            if (s % 8 === 0) this.noise(0.09, 0.04, 900); // Comic slap!
+          } else if (ac.inCar && this.radioIdx < 3) {
+            if (this.radioIdx === 0) {
+              const r = punkRiff[s % punkRiff.length];
+              this.tone(r, 0.12, 'sawtooth', 0.03);
+              if (s % 2 === 0) this.tone(110, 0.06, 'sine', 0.045, 42);
+            } else if (this.radioIdx === 1) {
+              const v = viceSynth[s % viceSynth.length];
+              this.tone(v, 0.22, 'triangle', 0.034);
+              this.tone(v * 0.5, 0.24, 'sine', 0.028);
+            } else {
+              const b = budMelody[s % budMelody.length];
+              this.tone(b, 0.18, 'triangle', 0.032);
+            }
+          }
+        }, 165);
+      }
+
+      sfxBeerOpen() {
+        this.noise(0.11, 0.09, 4600);
+        this.tone(720, 0.09, 'triangle', 0.05, 1180, 0.04);
+      }
+      sfxFrituur() {
+        this.noise(0.32, 0.07, 3200);
+        this.tone(523, 0.11, 'triangle', 0.06, null, 0.06);
+        this.tone(659, 0.14, 'triangle', 0.06, null, 0.16);
+      }
+      sfxLoadBeer() {
+        this.tone(190, 0.09, 'square', 0.05, 110);
+        this.tone(420, 0.08, 'triangle', 0.04, 620, 0.04);
+      }
+      sfxCash() {
+        [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.065, null, i * 0.07));
+      }
+      sfxElephant() {
+        this.tone(420, 0.55, 'sawtooth', 0.08, 195);
+        this.tone(460, 0.48, 'sawtooth', 0.05, 220, 0.04);
+      }
+      sfxCoffee() {
+        this.noise(0.2, 0.045, 1500);
+        this.tone(880, 0.08, 'sine', 0.05, 1320);
+      }
+      sfxHorn() {
+        this.tone(360, 0.22, 'sawtooth', 0.055);
+        this.tone(450, 0.22, 'sawtooth', 0.055);
+      }
+      sfxDanceNote(lane, ok = true) {
+        const notes = [329.6, 440, 554.4, 659.2];
+        if (ok) {
+          this.tone(notes[lane], 0.14, 'triangle', 0.09, notes[lane] * 1.03);
+          this.tone(notes[lane] * 0.5, 0.1, 'sine', 0.06);
+        } else {
+          this.tone(145, 0.16, 'sawtooth', 0.07, 92);
+        }
+      }
+    }
+
+    const audio = new FestivalAudio();
+
+    // =========================================================================
+    // 3. THREE.JS PBR SETUP, GTA 6 SKY DOME & PMREM SUNSET REFLECTIONS
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimap-canvas');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#ff7b72');
+    scene.fog = new THREE.FogExp2('#c96b85', 0.0029);
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.5, 620);
+
+    // Custom GTA 6 Golden-Hour -> Magenta Dusk -> Neon Night Sky Dome
+    const skyUniforms = {
+      uTopColor: { value: new THREE.Color('#1f6fa8') },
+      uMidColor: { value: new THREE.Color('#ff6e89') },
+      uHorizonColor: { value: new THREE.Color('#ffc470') },
+      uSunDir: { value: new THREE.Vector3(-0.55, 0.24, -0.8).normalize() },
+      uNightMix: { value: 0.0 }
+    };
+    const skyGeo = new THREE.SphereGeometry(520, 32, 20);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: skyUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uHorizonColor;
+        uniform vec3 uSunDir;
+        uniform float uNightMix;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 col = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.28, h));
+          col = mix(col, uTopColor, smoothstep(0.22, 0.85, h));
+          float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
+          col += vec3(1.0, 0.72, 0.42) * pow(sunAmt, 14.0) * (0.65 * (1.0 - uNightMix * 0.75));
+          col += vec3(1.0, 0.94, 0.82) * pow(sunAmt, 180.0) * (1.2 * (1.0 - uNightMix * 0.85));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const skyDome = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(skyDome);
+
+    // Bake Sunset PMREM Environment Map (Zero External HDR Downloads!)
+    {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      const envSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(20, 16, 12),
+        new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          uniforms: {
+            top: { value: new THREE.Color('#285ea8') },
+            mid: { value: new THREE.Color('#ff5e8c') },
+            bot: { value: new THREE.Color('#4a2442') }
+          },
+          vertexShader: `varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+          fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 p; void main(){ float h = normalize(p).y; vec3 c = h > 0.0 ? mix(mid, top, h) : mix(mid, bot, -h); gl_FragColor = vec4(c, 1.0); }`
+        })
+      );
+      envScene.add(envSphere);
+      scene.environment = pmrem.fromScene(envScene, 0.03).texture;
+      pmrem.dispose();
+    }
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight('#ffb8b0', '#2b1b36', 0.95);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight('#ffd5a3', 2.0);
+    sunLight.position.set(-55, 64, -75);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 220;
+    const shD = 50;
+    sunLight.shadow.camera.left = -shD;
+    sunLight.shadow.camera.right = shD;
+    sunLight.shadow.camera.top = shD;
+    sunLight.shadow.camera.bottom = -shD;
+    sunLight.shadow.bias = -0.0008;
+    scene.add(sunLight);
+    scene.add(sunLight.target);
+
+    const rimLight = new THREE.DirectionalLight('#ff4ca2', 0.65);
+    rimLight.position.set(60, 26, 70);
+    scene.add(rimLight);
+
+    // =========================================================================
+    // 4. PROCEDURAL PBR & SIGNAGE TEXTURES
+    // =========================================================================
+    function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      drawFn(ctx, w, h);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      if (repeatX > 1 || repeatY > 1) {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repeatX, repeatY);
+      }
+      t.anisotropy = 4;
+      return { tex: t, canvas: c, ctx };
+    }
+
+    const groundTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+      ctx.fillStyle = '#4c6d3e';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4800; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130,145,78,0.22)' : 'rgba(42,64,34,0.25)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 4 + Math.random() * 6, 4 + Math.random() * 6);
+      }
+    }, 28, 28).tex;
+
+    const dustTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#9e8462';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(198,172,130,0.24)' : 'rgba(110,88,60,0.22)';
+        ctx.fillRect(Math.random() * w, Math.random() * h, 5, 5);
+      }
+    }, 10, 10).tex;
+
+    const roadTex = makeCanvasTex(512, 256, (ctx, w, h) => {
+      // Red Dutch bike lanes (fietspad) on outer edges
+      ctx.fillStyle = '#a83c36';
+      ctx.fillRect(0, 0, w, 28);
+      ctx.fillRect(0, h - 28, w, 28);
+      // Dark asphalt core
+      ctx.fillStyle = '#25262e';
+      ctx.fillRect(0, 28, w, h - 56);
+      for (let i = 0; i < 2200; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(Math.random() * w, 28 + Math.random() * (h - 56), 4, 3);
+      }
+      // Crisp white edge & dashed center lines
+      ctx.fillStyle = '#f2ede4';
+      ctx.fillRect(0, 28, w, 5);
+      ctx.fillRect(0, h - 33, w, 5);
+      for (let x = 16; x < w; x += 64) {
+        ctx.fillRect(x, h / 2 - 3, 32, 6);
+      }
+    }, 4, 1).tex;
+
+    const trooperTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#121216';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#d91e2b';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TROOPER', w / 2, 46);
+      ctx.fillStyle = '#ffd45a';
+      ctx.beginPath();
+      ctx.arc(w / 2, 80, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#121216';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('LAGER', w / 2, 84);
+    }).tex;
+
+    const stBandanaTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#101014';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#f5f5f5';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SUICIDAL TENDENCIES', w / 2, 40);
+    }).tex;
+
+    const jerseyStripedTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#e8e8e8';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#c81d25';
+      for (let x = 0; x < w; x += 18) ctx.fillRect(x, 0, 8, h);
+    }).tex;
+
+    const tattooTex = makeCanvasTex(64, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#e4b898';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#1f2937';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.arc(10 + i * 9, 28 + (i % 2) * 10, 7, 0, Math.PI * 1.4);
+        ctx.stroke();
+      }
+    }).tex;
+
+    const signTex = (bg, fg, border, line1, line2 = '') => makeCanvasTex(512, 160, (ctx, w, h) => {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.font = line2 ? 'bold 58px sans-serif' : 'bold 72px sans-serif';
+      ctx.fillText(line1, w / 2, line2 ? 78 : 102);
+      if (line2) {
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillStyle = border;
+        ctx.fillText(line2, w / 2, 126);
+      }
+    }).tex;
+
+    const beerTrayTex = makeCanvasTex(128, 64, (ctx, w, h) => {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, 0, w, 14);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NL PILS 24×', w / 2, 42);
+    }).tex;
+
+    // Live Eagle Stage Backdrop Canvas (flips to SUICIDAL TENDENCIES!)
+    const eagleScreen = makeCanvasTex(512, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#140822';
+      ctx.fillRect(0, 0, w, h);
+    });
+
+    // Live Bud Spencer & Terence Hill Cinema Screen Canvas
+    const cinemaScreen = makeCanvasTex(512, 288, (ctx, w, h) => {
+      ctx.fillStyle = '#d49a57';
+      ctx.fillRect(0, 0, w, h);
+    });
+
+    const policeStripeTex = makeCanvasTex(256, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, w, h);
+      // Iconic Dutch Politie blue & orange diagonal stripes
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath(); ctx.moveTo(40, 128); ctx.lineTo(110, 0); ctx.lineTo(155, 0); ctx.lineTo(85, 128); ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(95, 128); ctx.lineTo(165, 0); ctx.lineTo(188, 0); ctx.lineTo(118, 128); ctx.fill();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('POLITIE', 128, 80);
+    }).tex;
+
+    function updateDynamicScreens(t, suicidalLive) {
+      // 1. Eagle Stage LED
+      {
+        const ctx = eagleScreen.ctx;
+        const w = 512, h = 256;
+        if (suicidalLive) {
+          const flash = Math.sin(t * 16) > 0;
+          ctx.fillStyle = flash ? '#991b1b' : '#111118';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#ff2e97';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(8, 8, w - 16, h - 16);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 52px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('SUICIDAL', w / 2, 102);
+          ctx.fillStyle = '#ffd45a';
+          ctx.fillText('TENDENCIES', w / 2, 162);
+          ctx.fillStyle = '#ff6b6b';
+          ctx.font = 'bold 24px sans-serif';
+          ctx.fillText('★ LIVE NOW · 3× POINTS!! ★', w / 2, 214);
+        } else {
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#3b0764');
+          g.addColorStop(0.5, '#be185d');
+          g.addColorStop(1, '#ea580c');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          // Equalizer bars
+          for (let i = 0; i < 16; i++) {
+            const bh = 28 + Math.abs(Math.sin(t * 7 + i * 0.8)) * 90;
+            ctx.fillStyle = 'rgba(255,212,90,0.45)';
+            ctx.fillRect(20 + i * 30, h - bh, 20, bh);
+          }
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 54px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('JERA ON AIR', w / 2, 112);
+          ctx.fillStyle = '#2ce8d8';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillText('EAGLE MAIN STAGE · YSSELSTEYN', w / 2, 160);
+        }
+        eagleScreen.tex.needsUpdate = true;
+      }
+
+      // 2. Bud Spencer & Terence Hill Cinema Screen
+      {
+        const ctx = cinemaScreen.ctx;
+        const w = 512, h = 288;
+        // Desert sunset saloon background
+        const sky = ctx.createLinearGradient(0, 0, 0, 170);
+        sky.addColorStop(0, '#c2410c');
+        sky.addColorStop(1, '#fde047');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, 170);
+        ctx.fillStyle = '#a16207';
+        ctx.fillRect(0, 170, w, 118);
+        // Saloon silhouette
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(42, 92, 140, 88);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(66, 116, 26, 22);
+        ctx.fillRect(132, 116, 26, 22);
+
+        const swing = Math.sin(t * 6);
+        const punch = Math.sin(t * 4.5) > 0.35;
+
+        // Bud Spencer (Big bearded silhouette with hammer fist!)
+        const bx = 200 + swing * 12;
+        ctx.fillStyle = '#1c1917';
+        ctx.fillRect(bx - 30, 128, 60, 108); // broad shoulders
+        ctx.fillStyle = '#d6a57a';
+        ctx.beginPath(); ctx.arc(bx, 112, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#292524'; // beard + cowboy hat
+        ctx.beginPath(); ctx.arc(bx, 120, 22, 0, Math.PI); ctx.fill();
+        ctx.fillRect(bx - 34, 88, 68, 8);
+        ctx.fillRect(bx - 18, 70, 36, 20);
+        // Hammer fist
+        ctx.fillStyle = '#d6a57a';
+        ctx.beginPath(); ctx.arc(bx + (punch ? 56 : 36), punch ? 142 : 122, 14, 0, Math.PI * 2); ctx.fill();
+
+        // Terence Hill (Blond cowboy smirking + beans pan!)
+        const tx = 340 - swing * 8;
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillRect(tx - 18, 134, 36, 100);
+        ctx.fillStyle = '#e5b88f';
+        ctx.beginPath(); ctx.arc(tx, 114, 19, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#eab308'; // blond hair + hat
+        ctx.fillRect(tx - 28, 92, 56, 7);
+        ctx.fillRect(tx - 15, 76, 30, 17);
+
+        if (punch) {
+          ctx.fillStyle = '#fff';
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 6;
+          ctx.font = 'bold 46px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('BAM! KLATSCH!', 270, 74);
+          ctx.fillText('BAM! KLATSCH!', 270, 74);
+        }
+
+        // Film title bar
+        ctx.fillStyle = 'rgba(0,0,0,0.68)';
+        ctx.fillRect(0, h - 42, w, 42);
+        ctx.fillStyle = '#ffd45a';
+        ctx.font = 'bold 21px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BUD SPENCER & TERENCE HILL — EXTRA PTS!', w / 2, h - 14);
+        cinemaScreen.tex.needsUpdate = true;
+      }
+    }
+
+    // =========================================================================
+    // 5. OPEN-WORLD MAP BUILDER (5 Zones + Ferris Wheel + Windmills + Instancing)
+    // =========================================================================
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    // Base Dutch Limburg meadow ground
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(520, 520),
+      new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.94, metalness: 0.02 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    worldGroup.add(ground);
+
+    // Festival dusty arena ground
+    const festGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(208, 172),
+      new THREE.MeshStandardMaterial({ map: dustTex, roughness: 0.92 })
+    );
+    festGround.rotation.x = -Math.PI / 2;
+    festGround.position.set(-8, 0.03, -92);
+    festGround.receiveShadow = true;
+    worldGroup.add(festGround);
+
+    // Dutch Roads with Red Fietspad
+    const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.72, metalness: 0.14 });
+    ROADS.forEach((r) => {
+      const len = Math.hypot(r.x2 - r.x1, r.z2 - r.z1);
+      const ang = Math.atan2(r.z2 - r.z1, r.x2 - r.x1);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(len + r.w * 0.5, r.w), roadMat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.rotation.z = -ang;
+      mesh.position.set((r.x1 + r.x2) * 0.5, 0.05, (r.z1 + r.z2) * 0.5);
+      mesh.receiveShadow = true;
+      worldGroup.add(mesh);
+    });
+
+    function makeGlowingSign(text1, text2, bg, fg, border, w, h, x, y, z, rotY = 0) {
+      const mat = new THREE.MeshStandardMaterial({
+        map: signTex(bg, fg, border, text1, text2),
+        emissive: new THREE.Color(border),
+        emissiveIntensity: 0.42,
+        roughness: 0.35
+      });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.45), mat);
+      m.position.set(x, y, z);
+      m.rotation.y = rotY;
+      worldGroup.add(m);
+      return m;
+    }
+
+    function makeZoneRing(zone) {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(zone.r - 1.1, zone.r, 40),
+        new THREE.MeshBasicMaterial({ color: zone.color, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(zone.x, 0.09, zone.z);
+      worldGroup.add(ring);
+      return ring;
+    }
+
+    const zoneRings = {};
+    Object.values(ZONES).forEach((z) => { zoneRings[z.id] = makeZoneRing(z); });
+
+    // Festival Perimeter Fence + Entrance Arch
+    const fenceMat = new THREE.MeshStandardMaterial({ color: '#8f96a3', metalness: 0.65, roughness: 0.42 });
+    const fLeft = new THREE.Mesh(new THREE.BoxGeometry(96, 3.2, 0.6), fenceMat);
+    fLeft.position.set(-60, 1.6, -6);
+    worldGroup.add(fLeft);
+    addBoxCollider(-60, -6, 96, 1.2, true);
+    const fRight = new THREE.Mesh(new THREE.BoxGeometry(84, 3.2, 0.6), fenceMat);
+    fRight.position.set(54, 1.6, -6);
+    worldGroup.add(fRight);
+    addBoxCollider(54, -6, 84, 1.2, true);
+
+    // Pedestrian archway bollards (cars stay out on boulevard; friends walk in!)
+    const pillarMat = new THREE.MeshStandardMaterial({ color: '#261433', metalness: 0.6, roughness: 0.3 });
+    [-12, 12].forEach((px) => {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(2.2, 11, 2.2), pillarMat);
+      p.position.set(px, 5.5, -6); p.castShadow = true;
+      worldGroup.add(p);
+    });
+    makeGlowingSign('JERA ON AIR', 'YSSELSTEYN · HARDCORE · PUNK', '#170924', '#fff5d6', '#ff2e97', 26, 5.2, 0, 11.4, -6);
+
+    // Helper: Build Concert Stage
+    function buildStage(name, sub, x, z, rotY, color, isEagle = false) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      const w = isEagle ? 42 : 24;
+      const h = isEagle ? 18 : 12;
+      const deck = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 2.4, isEagle ? 16 : 12),
+        new THREE.MeshStandardMaterial({ color: '#1b1b24', roughness: 0.78 })
+      );
+      deck.position.y = 1.2; deck.castShadow = true; deck.receiveShadow = true;
+      g.add(deck);
+      addBoxCollider(x, z, w, isEagle ? 14 : 11, true);
+
+      const trussMat = new THREE.MeshStandardMaterial({ color: '#9ca3af', metalness: 0.82, roughness: 0.25 });
+      [-w * 0.46, w * 0.46].forEach((tx) => {
+        const col = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, 1.4), trussMat);
+        col.position.set(tx, h * 0.5, 4); col.castShadow = true;
+        g.add(col);
+        const spk = new THREE.Mesh(new THREE.BoxGeometry(3.2, isEagle ? 7 : 5, 3), new THREE.MeshStandardMaterial({ color: '#111218', roughness: 0.6 }));
+        spk.position.set(tx * 0.92, isEagle ? 7 : 5, 5.5);
+        g.add(spk);
+      });
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 2, 1.8, isEagle ? 16 : 12),
+        new THREE.MeshStandardMaterial({ color: '#161124', roughness: 0.5 })
+      );
+      roof.position.set(0, h, 0); roof.castShadow = true;
+      g.add(roof);
+
+      const screenMat = isEagle
+        ? new THREE.MeshBasicMaterial({ map: eagleScreen.tex })
+        : new THREE.MeshStandardMaterial({ map: signTex('#140822', '#fff', color, name, sub), emissive: color, emissiveIntensity: 0.45 });
+      const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(w - 5, h - 4), screenMat);
+      backdrop.position.set(0, h * 0.52, -3.5);
+      g.add(backdrop);
+
+      // Tiny animated punk band silhouettes on stage
+      for (let i = -2; i <= 2; i++) {
+        const bm = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.45, 1.15, 4, 8),
+          new THREE.MeshStandardMaterial({ color: i === 0 ? color : '#222', roughness: 0.7 })
+        );
+        bm.position.set(i * (isEagle ? 4.5 : 3), 3.4, 2);
+        bm.userData = { isBand: true, phase: i * 1.4 };
+        g.add(bm);
+      }
+
+      worldGroup.add(g);
+      return g;
+    }
+
+    const eagleStageObj = buildStage('EAGLE STAGE', 'MAIN STAGE', 0, -158, 0, '#ff2e97', true);
+    buildStage('VULTURE STAGE', 'HARDCORE TENT', -82, -110, Math.PI * 0.25, '#a855f7', false);
+    buildStage('HAWK STAGE', 'PUNK STAGE', 76, -110, -Math.PI * 0.25, '#fb7185', false);
+
+    // Eagle Stage Volumetric Spotlight Cones & Pyro Jets
+    const spotCones = [];
+    const spotColors = ['#ff2e97', '#2ce8d8', '#ffd45a', '#7b2cff'];
+    for (let i = 0; i < 4; i++) {
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(8, 36, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: spotColors[i], transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      cone.position.set(-14 + i * 9.5, 17, -148);
+      cone.rotation.x = 0.35;
+      worldGroup.add(cone);
+      spotCones.push(cone);
+    }
+
+    // Pyro fire columns (active during Suicidal Tendencies!)
+    const pyroFlames = [];
+    [-16, -8, 8, 16].forEach((px) => {
+      const f = new THREE.Mesh(
+        new THREE.ConeGeometry(1.8, 9.5, 10),
+        new THREE.MeshBasicMaterial({ color: '#ff6a00', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      f.position.set(px, 6.8, -151);
+      worldGroup.add(f);
+      pyroFlames.push(f);
+    });
+
+    // Festival Cinema — Bud Spencer & Terence Hill Screen!
+    {
+      const cGroup = new THREE.Group();
+      cGroup.position.set(-74, 0, -36);
+      cGroup.rotation.y = Math.PI * 0.18;
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(20, 12, 1.4),
+        new THREE.MeshStandardMaterial({ color: '#1b1628', roughness: 0.55 })
+      );
+      frame.position.set(0, 7.2, -9); frame.castShadow = true;
+      cGroup.add(frame);
+      const scr = new THREE.Mesh(
+        new THREE.PlaneGeometry(18.2, 10.2),
+        new THREE.MeshBasicMaterial({ map: cinemaScreen.tex })
+      );
+      scr.position.set(0, 7.2, -8.25);
+      cGroup.add(scr);
+      // Cinema wooden deck
+      const deck = new THREE.Mesh(
+        new THREE.BoxGeometry(18, 0.3, 10),
+        new THREE.MeshStandardMaterial({ color: '#6b4f35', roughness: 0.88 })
+      );
+      deck.position.set(0, 0.15, 0);
+      deck.receiveShadow = true;
+      cGroup.add(deck);
+      addBoxCollider(-74, -44, 18, 3, true);
+      worldGroup.add(cGroup);
+      makeGlowingSign('FESTIVAL KINO', 'BUD SPENCER & TERENCE HILL', '#1c1028', '#ffd45a', '#ff9a5a', 14, 2.8, -74, 14.5, -42, Math.PI * 0.18);
+    }
+
+    // DE HAAS Beer-Splash Patio (direct tribute to Photo 2 & Video 2/3!)
+    {
+      const pGroup = new THREE.Group();
+      pGroup.position.set(44, 0, -44);
+      const deck = new THREE.Mesh(
+        new THREE.BoxGeometry(22, 0.35, 16),
+        new THREE.MeshStandardMaterial({ color: '#8f6239', roughness: 0.84 })
+      );
+      deck.position.y = 0.18; deck.receiveShadow = true;
+      pGroup.add(deck);
+      // Striped blue/yellow/white festival awning
+      const awningTex = makeCanvasTex(256, 64, (ctx, w, h) => {
+        const cols = ['#16a34a', '#facc15', '#38bdf8', '#f8fafc'];
+        for (let i = 0; i < 16; i++) {
+          ctx.fillStyle = cols[i % cols.length];
+          ctx.fillRect(i * 16, 0, 16, h);
+        }
+      }).tex;
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(21, 0.6, 15),
+        new THREE.MeshStandardMaterial({ map: awningTex, roughness: 0.7 })
+      );
+      roof.position.y = 5.4; roof.castShadow = true;
+      pGroup.add(roof);
+      [[-9.5, -6.5], [9.5, -6.5], [-9.5, 6.5], [9.5, 6.5]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 5.4), new THREE.MeshStandardMaterial({ color: '#27272a', metalness: 0.7 }));
+        post.position.set(px, 2.7, pz);
+        pGroup.add(post);
+      });
+      // Picnic tables
+      [-5, 5].forEach((tx) => {
+        const tbl = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.85, 2.2), new THREE.MeshStandardMaterial({ color: '#5c3a21', roughness: 0.8 }));
+        tbl.position.set(tx, 0.85, 0);
+        pGroup.add(tbl);
+      });
+      worldGroup.add(pGroup);
+      makeGlowingSign('DE HAAS PATIO', 'BEER SPLASH ZONE', '#0f2830', '#fff', '#2ce8d8', 11, 2.4, 44, 7.1, -36.5);
+    }
+
+    // Rotating Illuminated Ferris Wheel (from Video 4!)
+    const ferrisWheel = new THREE.Group();
+    ferrisWheel.position.set(86, 26, -158);
+    {
+      const rimMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', metalness: 0.6, roughness: 0.25, emissive: '#ff2e97', emissiveIntensity: 0.45 });
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(20, 0.65, 10, 32), rimMat);
+      ferrisWheel.add(rim);
+      const podCols = ['#2ce8d8', '#ffd45a', '#ff2e97', '#ff9a5a'];
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.35, 40, 0.35), rimMat);
+        spoke.rotation.z = a;
+        if (i < 6) ferrisWheel.add(spoke);
+        const pod = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 2.4, 2.6),
+          new THREE.MeshStandardMaterial({ color: podCols[i % 4], emissive: podCols[i % 4], emissiveIntensity: 0.35 })
+        );
+        pod.position.set(Math.cos(a) * 20, Math.sin(a) * 20, 0);
+        ferrisWheel.add(pod);
+      }
+      scene.add(ferrisWheel);
+      // Legs
+      const legMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.7 });
+      [-10, 10].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(1.2, 30, 1.2), legMat);
+        leg.position.set(86 + lx, 14, -158);
+        leg.rotation.z = lx > 0 ? 0.32 : -0.32;
+        worldGroup.add(leg);
+      });
+    }
+
+    // Helper: Build Shop Buildings
+    function buildShop(x, z, sx, sy, sz, bodyColor, roofColor, sign1, sign2, signCol, signRotY = 0) {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(sx, sy, sz),
+        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.78 })
+      );
+      b.position.y = sy * 0.5; b.castShadow = true; b.receiveShadow = true;
+      grp.add(b);
+      const rf = new THREE.Mesh(
+        new THREE.BoxGeometry(sx + 1.2, 1.1, sz + 1.2),
+        new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.65 })
+      );
+      rf.position.y = sy + 0.55;
+      grp.add(rf);
+      worldGroup.add(grp);
+      addBoxCollider(x, z, sx, sz, true);
+      const offX = Math.sin(signRotY) * (sz * 0.5 + 0.6);
+      const offZ = Math.cos(signRotY) * (sz * 0.5 + 0.6);
+      makeGlowingSign(sign1, sign2, '#140c1e', '#fff', signCol, Math.min(sx - 1, 16), 3.4, x + offX, sy + 2.2, z + offZ, signRotY);
+    }
+
+    // Zone 3: FRITUUR (right outside the festival fence!)
+    buildShop(28, 48, 16, 5.2, 10, '#f3e5d0', '#dc2626', 'FRITUUR', 'PATAT · FRIKANDEL · KROKET', '#ff9f1c', Math.PI);
+
+    // Zone 4: DUTCH SUPERMARKT (Overload Car Beer!)
+    buildShop(-154, 132, 22, 8.5, 32, '#e2e8f0', '#0284c7', 'SUPERMARKT', 'NL CAN BEER · 24-PACKS', '#2ce8d8', Math.PI * 0.5);
+    // Decorative stacked yellow beer pallets
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 2.2, 2.6),
+        new THREE.MeshStandardMaterial({ map: beerTrayTex, roughness: 0.5 })
+      );
+      p.position.set(-139, 1.1, 122 + i * 6);
+      p.castShadow = true;
+      worldGroup.add(p);
+    }
+
+    // Zone 5: DUTCH COFFEESHOP ("De Groene Olifant")
+    buildShop(164, 132, 16, 9.5, 22, '#7c3f2c', '#1e293b', 'COFFEESHOP', 'DE GROENE OLIFANT', '#6bff4e', -Math.PI * 0.5);
+
+    // Zone 2: Camping Ground Crew Base Camp (Nils's turf!)
+    {
+      const campPav = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 0.4, 10),
+        new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.5 })
+      );
+      campPav.position.set(138, 3.8, 32); campPav.castShadow = true;
+      worldGroup.add(campPav);
+      [[133.5, 27.5], [142.5, 27.5], [133.5, 36.5], [142.5, 36.5]].forEach(([px, pz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.8), new THREE.MeshStandardMaterial({ color: '#94a3b8' }));
+        leg.position.set(px, 1.9, pz);
+        worldGroup.add(leg);
+      });
+      makeGlowingSign('NILS CAMP', 'BEER DROP-OFF & PARTY', '#2b0918', '#fff', '#ff6b6b', 10, 2.3, 138, 5.4, 37.2);
+    }
+
+    // Instanced Camping Tents
+    {
+      const tentGeo = new THREE.ConeGeometry(2.8, 2.7, 4);
+      const tentMat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+      const tents = new THREE.InstancedMesh(tentGeo, tentMat, 36);
+      const dummy = new THREE.Object3D();
+      const tCols = [0xff6b6b, 0x2ce8d8, 0xffd45a, 0x7b2cff, 0x22c55e, 0xf97316].map((c) => new THREE.Color(c));
+      let idx = 0;
+      for (let gx = 0; gx < 6; gx++) {
+        for (let gz = 0; gz < 6; gz++) {
+          const tx = 104 + gx * 14 + (gz % 2) * 3;
+          const tz = -18 + gz * 18;
+          if (Math.hypot(tx - 138, tz - 32) < 18 || Math.hypot(tx - 134, tz - 54) < 16 || Math.hypot(tx - 126, tz - 20) < 14) continue;
+          dummy.position.set(tx, 1.35, tz);
+          dummy.rotation.set(0, Math.PI * 0.25 + (gx + gz) * 0.2, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          tents.setMatrixAt(idx, dummy.matrix);
+          tents.setColorAt(idx, tCols[idx % tCols.length]);
+          idx++;
+        }
+      }
+      tents.count = idx;
+      tents.castShadow = true;
+      worldGroup.add(tents);
+    }
+
+    // Instanced Festival Crowd (bounces to BPM!)
+    let crowdMesh, crowdBase = [];
+    {
+      const geo = new THREE.CapsuleGeometry(0.42, 0.95, 3, 6);
+      const mat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+      const maxCrowd = 150;
+      crowdMesh = new THREE.InstancedMesh(geo, mat, maxCrowd);
+      const dummy = new THREE.Object3D();
+      const cols = [0x111827, 0x991b1b, 0x1e3a8a, 0xf43f5e, 0x7e22ce, 0xf59e0b, 0xe2e8f0].map((c) => new THREE.Color(c));
+      const pits = [
+        { x: 0, z: -130, rx: 24, rz: 14, n: 80 },
+        { x: -68, z: -96, rx: 14, rz: 10, n: 35 },
+        { x: 62, z: -96, rx: 14, rz: 10, n: 35 }
+      ];
+      let k = 0;
+      pits.forEach((p) => {
+        for (let i = 0; i < p.n && k < maxCrowd; i++) {
+          const cx = p.x + (Math.random() - 0.5) * p.rx * 2;
+          const cz = p.z + (Math.random() - 0.5) * p.rz * 2;
+          crowdBase.push({ x: cx, z: cz, phase: Math.random() * Math.PI * 2 });
+          dummy.position.set(cx, 0.9, cz);
+          dummy.updateMatrix();
+          crowdMesh.setMatrixAt(k, dummy.matrix);
+          crowdMesh.setColorAt(k, cols[k % cols.length]);
+          k++;
+        }
+      });
+      crowdMesh.count = k;
+      worldGroup.add(crowdMesh);
+    }
+
+    // Instanced Dutch Trees along perimeter
+    {
+      const trunkGeo = new THREE.CylinderGeometry(0.45, 0.65, 5.2, 6);
+      const leafGeo = new THREE.DodecahedronGeometry(3.8, 0);
+      const n = 56;
+      const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: '#4f3524', roughness: 0.9 }), n);
+      const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ color: '#2f5e2e', roughness: 0.85 }), n);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const dist = 204 + (i % 3) * 14;
+        const tx = Math.cos(a) * dist;
+        const tz = Math.sin(a) * dist;
+        dummy.position.set(tx, 2.6, tz); dummy.scale.setScalar(1); dummy.updateMatrix();
+        trunks.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(tx, 6.8, tz); dummy.scale.set(1.1, 0.95 + (i % 3) * 0.15, 1.1); dummy.updateMatrix();
+        leaves.setMatrixAt(i, dummy.matrix);
+      }
+      worldGroup.add(trunks, leaves);
+    }
+
+    // Horizon Dutch Windmills!
+    const windmillBlades = [];
+    [[-195, -170], [198, -145], [-192, 185]].forEach(([wx, wz]) => {
+      const m = new THREE.Group();
+      m.position.set(wx, 0, wz);
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(3, 6, 30, 8), new THREE.MeshStandardMaterial({ color: '#d6d3d1', roughness: 0.8 }));
+      tower.position.y = 15;
+      m.add(tower);
+      const blades = new THREE.Group();
+      blades.position.set(0, 26, 4.2);
+      for (let i = 0; i < 4; i++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 16, 0.35), new THREE.MeshStandardMaterial({ color: '#f8fafc' }));
+        b.rotation.z = (i * Math.PI) / 2;
+        b.position.set(Math.sin((i * Math.PI) / 2) * 7.5, Math.cos((i * Math.PI) / 2) * 7.5, 0);
+        blades.add(b);
+      }
+      m.add(blades);
+      windmillBlades.push(blades);
+      worldGroup.add(m);
+    });
+
+    // =========================================================================
+    // 6. ARTICULATED CHARACTER BUILDER (Kim, Florian, Axel + Camp Legend Nils!)
+    // =========================================================================
+    function createFriendMesh(cfg) {
+      const root = new THREE.Group();
+      const skin = new THREE.MeshStandardMaterial({ color: '#e6b896', roughness: 0.65 });
+      const shirtMat = cfg.stripedJersey
+        ? new THREE.MeshStandardMaterial({ map: jerseyStripedTex, roughness: 0.65 })
+        : new THREE.MeshStandardMaterial({ color: cfg.shirtColor, roughness: 0.72 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: cfg.pantsColor, roughness: 0.8 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hairColor, roughness: 0.68 });
+      const sockMat = new THREE.MeshStandardMaterial({ color: cfg.orangeSocks ? '#ff6a00' : '#f8fafc', roughness: 0.8 });
+
+      // Legs
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.78, 8), pantsMat);
+      legL.position.set(-0.2, 0.48, 0); legL.castShadow = true;
+      const legR = legL.clone(); legR.position.x = 0.2;
+      const shoeMat = new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.7 });
+      const sockL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.11, 0.24, 8), sockMat);
+      sockL.position.y = -0.32; legL.add(sockL);
+      const sockR = sockL.clone(); legR.add(sockR);
+      const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 0.42), shoeMat);
+      shoeL.position.set(0, -0.44, 0.08); legL.add(shoeL);
+      const shoeR = shoeL.clone(); legR.add(shoeR);
+      root.add(legL, legR);
+
+      // Torso (Nils has shirtless belly under open red-white striped jersey!)
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.78, 0.36), cfg.stripedJersey ? skin : shirtMat);
+      torso.position.y = 1.24; torso.castShadow = true;
+      root.add(torso);
+      if (cfg.stripedJersey) {
+        // Open jersey flaps on left & right sides
+        [-0.24, 0.24].forEach((fx) => {
+          const flap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.8, 0.4), shirtMat);
+          flap.position.set(fx, 1.24, 0); flap.castShadow = true;
+          root.add(flap);
+        });
+      }
+
+      // Black neck bandana (Florian & Nils)
+      if (cfg.neckBandana) {
+        const nb = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.22, 8), new THREE.MeshStandardMaterial({ color: '#111116' }));
+        nb.position.set(0, 1.62, 0.04);
+        root.add(nb);
+      }
+
+      // Arms
+      const armMat = cfg.tattooArms
+        ? new THREE.MeshStandardMaterial({ map: tattooTex, roughness: 0.65 })
+        : skin;
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.68, 8), armMat);
+      armL.position.set(-0.46, 1.28, 0); armL.castShadow = true;
+      const armR = armL.clone(); armR.position.x = 0.46;
+      root.add(armL, armR);
+
+      // Head + beard
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), skin);
+      head.position.set(0, 1.9, 0); head.castShadow = true;
+      root.add(head);
+
+      const beard = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.16), hairMat);
+      beard.position.set(0, 1.76, 0.2);
+      root.add(beard);
+
+      // Hair styles
+      if (cfg.longHair) {
+        const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.82, 0.22), hairMat);
+        hairBack.position.set(0, 1.68, -0.18);
+        root.add(hairBack);
+        const hairTop = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+        hairTop.position.set(0, 1.93, 0);
+        root.add(hairTop);
+      } else if (cfg.capAndBraids) {
+        // Nils floral/camo cap + braids peeking out
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.3, 0.18, 10), new THREE.MeshStandardMaterial({ color: '#5c5346' }));
+        cap.position.set(0, 2.08, 0);
+        root.add(cap);
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.3), new THREE.MeshStandardMaterial({ color: '#3b4a3f' }));
+        brim.position.set(0, 2.04, 0.26);
+        root.add(brim);
+        [-0.26, 0.26].forEach((bx) => {
+          const braid = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.55, 6), hairMat);
+          braid.position.set(bx, 1.72, -0.05);
+          root.add(braid);
+        });
+      } else {
+        // Florian wavy short hair + SUICIDAL TENDENCIES skull forehead bandana!
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+        hair.position.set(0, 1.94, 0);
+        root.add(hair);
+      }
+
+      if (cfg.stBandana) {
+        const band = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.295, 0.295, 0.13, 14, 1, true),
+          new THREE.MeshStandardMaterial({ map: stBandanaTex, side: THREE.DoubleSide })
+        );
+        band.position.set(0, 2.01, 0);
+        band.rotation.y = Math.PI;
+        root.add(band);
+      }
+
+      if (cfg.orangeShades) {
+        const sh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.11, 0.1), new THREE.MeshStandardMaterial({ color: '#ff6a00', emissive: '#ff4500', emissiveIntensity: 0.25 }));
+        sh.position.set(0, 2.1, 0.22); // perched on forehead like Video 2!
+        root.add(sh);
+      }
+
+      if (cfg.pitVipers) {
+        const pv = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.14, 0.14),
+          new THREE.MeshStandardMaterial({ color: '#2ce8d8', emissive: '#ff9a5a', emissiveIntensity: 0.35, metalness: 0.9, roughness: 0.12 })
+        );
+        pv.position.set(0, 1.92, 0.26);
+        root.add(pv);
+      }
+
+      // Signature Props in right hand!
+      let propObj = null;
+      if (cfg.trooperCan) {
+        propObj = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.085, 0.34, 12),
+          new THREE.MeshStandardMaterial({ map: trooperTex, metalness: 0.55, roughness: 0.28 })
+        );
+        propObj.position.set(0, -0.32, 0.12);
+        armR.add(propObj);
+      } else if (cfg.handFan) {
+        propObj = new THREE.Mesh(
+          new THREE.CircleGeometry(0.28, 10, 0, Math.PI),
+          new THREE.MeshStandardMaterial({ color: '#f4e8d6', emissive: '#dc2626', emissiveIntensity: 0.15, side: THREE.DoubleSide })
+        );
+        propObj.position.set(0, -0.3, 0.14);
+        propObj.rotation.x = Math.PI * 0.2;
+        armR.add(propObj);
+      } else if (cfg.greenCan) {
+        propObj = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, 0.32, 10),
+          new THREE.MeshStandardMaterial({ color: '#16a34a', metalness: 0.6, roughness: 0.25 })
+        );
+        propObj.position.set(0, -0.32, 0.12);
+        armR.add(propObj);
+      }
+
+      // Leader halo ring on ground (hidden when not active)
+      const halo = new THREE.Mesh(
+        new THREE.RingGeometry(0.72, 0.94, 24),
+        new THREE.MeshBasicMaterial({ color: cfg.haloColor || '#ffd45a', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      halo.rotation.x = -Math.PI / 2;
+      halo.position.y = 0.12;
+      halo.visible = false;
+      root.add(halo);
+
+      root.userData = { legL, legR, armL, armR, propObj, halo, id: cfg.id, name: cfg.name };
+      return root;
+    }
+
+    const squad = [
+      {
+        id: 'kim', name: 'KIM', pos: new THREE.Vector3(122, 0, 26), rot: 0,
+        mesh: createFriendMesh({ id: 'kim', name: 'KIM', longHair: true, hairColor: '#e2bd6f', shirtColor: '#17171c', pantsColor: '#27272a', trooperCan: true, haloColor: '#ffd45a' })
+      },
+      {
+        id: 'florian', name: 'FLORIAN', pos: new THREE.Vector3(120, 0, 28), rot: 0,
+        mesh: createFriendMesh({ id: 'florian', name: 'FLORIAN', hairColor: '#2b1e16', shirtColor: '#18181b', pantsColor: '#1f2937', stBandana: true, neckBandana: true, tattooArms: true, haloColor: '#ff2e97' })
+      },
+      {
+        id: 'axel', name: 'AXEL', pos: new THREE.Vector3(124, 0, 28), rot: 0,
+        mesh: createFriendMesh({ id: 'axel', name: 'AXEL', longHair: true, hairColor: '#7a583b', shirtColor: '#ede0c8', pantsColor: '#1e293b', orangeShades: true, handFan: true, haloColor: '#ff9c2e' })
+      }
+    ];
+    squad.forEach((f) => { f.mesh.position.copy(f.pos); scene.add(f.mesh); });
+
+    // Camping Ground Legend: NILS (permanently stationed at Crew Base Camp!)
+    const nils = {
+      id: 'nils', name: 'NILS', pos: new THREE.Vector3(138, 0, 32),
+      mesh: createFriendMesh({ id: 'nils', name: 'NILS', stripedJersey: true, capAndBraids: true, hairColor: '#3a2518', pantsColor: '#18181b', neckBandana: true, orangeSocks: true, pitVipers: true, greenCan: true })
+    };
+    nils.mesh.position.copy(nils.pos);
+    scene.add(nils.mesh);
+
+    // =========================================================================
+    // 7. SQUAD CAR (Realistic Clearcoat Hatchback + Dynamic 20-Tray Beer Overload!)
+    // =========================================================================
+    const car = {
+      pos: new THREE.Vector3(126, 0, 18),
+      rot: -Math.PI * 0.5,
+      speed: 0,
+      steer: 0,
+      trays: 0,
+      mesh: new THREE.Group(),
+      bodyPivot: new THREE.Group(),
+      trayMeshes: [],
+      wheels: []
+    };
+    {
+      car.mesh.add(car.bodyPivot);
+      const paintMat = new THREE.MeshPhysicalMaterial({
+        color: '#ff3b6b',
+        metalness: 0.45,
+        roughness: 0.2,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08
+      });
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.55, 1.05, 5.2), paintMat);
+      chassis.position.y = 0.85; chassis.castShadow = true; chassis.receiveShadow = true;
+      car.bodyPivot.add(chassis);
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(2.26, 0.92, 2.85),
+        new THREE.MeshPhysicalMaterial({ color: '#141824', metalness: 0.6, roughness: 0.12, clearcoat: 1.0 })
+      );
+      cabin.position.set(0, 1.72, -0.35); cabin.castShadow = true;
+      car.bodyPivot.add(cabin);
+      // Roof rack rails
+      const railMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.8, roughness: 0.2 });
+      [-0.96, 0.96].forEach((rx) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 2.4), railMat);
+        rail.position.set(rx, 2.25, -0.35);
+        car.bodyPivot.add(rail);
+      });
+      // Headlights & Taillights
+      const headMat = new THREE.MeshBasicMaterial({ color: '#fff7d6' });
+      const tailMat = new THREE.MeshBasicMaterial({ color: '#ff2244' });
+      [-0.85, 0.85].forEach((lx) => {
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.2, 0.12), headMat);
+        hl.position.set(lx, 0.9, 2.62); car.bodyPivot.add(hl);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.12), tailMat);
+        tl.position.set(lx, 0.9, -2.62); car.bodyPivot.add(tl);
+      });
+      // Wheels
+      const wGeo = new THREE.CylinderGeometry(0.48, 0.48, 0.36, 14);
+      const wMat = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.85 });
+      [[-1.32, 1.55], [1.32, 1.55], [-1.32, -1.55], [1.32, -1.55]].forEach(([wx, wz]) => {
+        const wh = new THREE.Mesh(wGeo, wMat);
+        wh.rotation.z = Math.PI * 0.5;
+        wh.position.set(wx, 0.48, wz);
+        wh.castShadow = true;
+        car.mesh.add(wh);
+        car.wheels.push(wh);
+      });
+      // 20 Dynamic Dutch Can Beer Trays (trunk 1-6, backseat 7-10, roof rack 11-20!)
+      const trayGeo = new THREE.BoxGeometry(0.84, 0.36, 0.62);
+      const trayMat = new THREE.MeshStandardMaterial({ map: beerTrayTex, roughness: 0.42, metalness: 0.28 });
+      for (let i = 0; i < 20; i++) {
+        const tm = new THREE.Mesh(trayGeo, trayMat);
+        if (i < 6) {
+          // Stacked in open rear trunk
+          const r = i % 2;
+          const l = Math.floor(i / 2);
+          tm.position.set(r === 0 ? -0.48 : 0.48, 1.48 + l * 0.36, -2.05);
+        } else if (i < 10) {
+          // Stacked inside back edge / hatch
+          const k = i - 6;
+          tm.position.set((k % 2 === 0 ? -0.46 : 0.46), 1.82 + Math.floor(k / 2) * 0.36, -1.45);
+        } else {
+          // Towering roof rack overload!!
+          const k = i - 10;
+          const col = k % 2 === 0 ? -0.48 : 0.48;
+          const tier = Math.floor(k / 2);
+          tm.position.set(col, 2.42 + tier * 0.36, -0.35 + ((tier % 2) - 0.5) * 0.35);
+        }
+        tm.visible = false;
+        tm.castShadow = true;
+        car.bodyPivot.add(tm);
+        car.trayMeshes.push(tm);
+      }
+      car.mesh.position.copy(car.pos);
+      car.mesh.rotation.y = car.rot;
+      scene.add(car.mesh);
+    }
+
+    // =========================================================================
+    // 8. CHAOS ENTITIES: Giant Weed Elephant, Party Girls & Dutch Politie
+    // =========================================================================
+    // 8a. Giant Weed Elephant Boss!
+    const elephant = {
+      pos: new THREE.Vector3(-42, 0, -68),
+      rot: 0,
+      speed: 8.5,
+      smokeTimer: 0,
+      trumpetCooldown: 0,
+      mesh: new THREE.Group()
+    };
+    {
+      const eMat = new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.88 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(4.4, 3.6, 6.2), eMat);
+      body.position.y = 3.2; body.castShadow = true;
+      elephant.mesh.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(2.15, 14, 12), eMat);
+      head.position.set(0, 4.1, 3.3); head.castShadow = true;
+      elephant.mesh.add(head);
+      // Red glowing eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: '#ff2244' });
+      [-0.85, 0.85].forEach((ex) => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), eyeMat);
+        eye.position.set(ex, 4.6, 5.05);
+        elephant.mesh.add(eye);
+      });
+      // Huge flapping ears
+      const earL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 0.35), eMat);
+      earL.position.set(-2.9, 4.2, 2.5);
+      const earR = earL.clone(); earR.position.x = 2.9;
+      elephant.mesh.add(earL, earR);
+      // Tusks
+      const tuskMat = new THREE.MeshStandardMaterial({ color: '#fef9c3', roughness: 0.3 });
+      [-1.05, 1.05].forEach((tx) => {
+        const tk = new THREE.Mesh(new THREE.ConeGeometry(0.26, 2.4, 8), tuskMat);
+        tk.position.set(tx, 3.2, 5.2); tk.rotation.x = Math.PI * 0.4;
+        elephant.mesh.add(tk);
+      });
+      // Trunk + MASSIVE glowing spliff!
+      const trunk = new THREE.Group();
+      trunk.position.set(0, 3.4, 5.1);
+      const trMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.32, 3.4, 10), eMat);
+      trMesh.position.set(0, -1.3, 0.65); trMesh.rotation.x = -0.38;
+      trunk.add(trMesh);
+      const spliff = new THREE.Mesh(
+        new THREE.ConeGeometry(0.32, 2.6, 10),
+        new THREE.MeshStandardMaterial({ color: '#f5f0e1', roughness: 0.8 })
+      );
+      spliff.rotation.x = Math.PI * 0.5;
+      spliff.position.set(0, -2.1, 2.1);
+      trunk.add(spliff);
+      const ember = new THREE.Mesh(
+        new THREE.SphereGeometry(0.32, 8, 8),
+        new THREE.MeshBasicMaterial({ color: '#6bff4e' })
+      );
+      ember.position.set(0, -2.1, 3.45);
+      trunk.add(ember);
+      elephant.mesh.add(trunk);
+      // Legs
+      [[-1.4, 1.9], [1.4, 1.9], [-1.4, -1.9], [1.4, -1.9]].forEach(([lx, lz]) => {
+        const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 2.2, 10), eMat);
+        lg.position.set(lx, 1.1, lz); lg.castShadow = true;
+        elephant.mesh.add(lg);
+      });
+      elephant.mesh.userData = { earL, earR, trunk };
+      elephant.mesh.position.copy(elephant.pos);
+      scene.add(elephant.mesh);
+    }
+
+    // 8b. Party Girls Clusters
+    const partyClusters = [
+      { pos: new THREE.Vector3(44, 0, -44), home: new THREE.Vector3(44, 0, -44), phase: 0 },
+      { pos: new THREE.Vector3(6, 0, -118), home: new THREE.Vector3(6, 0, -118), phase: 1.5 },
+      { pos: new THREE.Vector3(-48, 0, -82), home: new THREE.Vector3(-48, 0, -82), phase: 2.8 },
+      { pos: new THREE.Vector3(24, 0, 26), home: new THREE.Vector3(24, 0, 26), phase: 3.9 },
+      { pos: new THREE.Vector3(114, 0, 12), home: new THREE.Vector3(114, 0, 12), phase: 5.1 }
+    ];
+    const girlOutfitColors = ['#ff2e97', '#fde047', '#38bdf8', '#fb7185', '#f8fafc'];
+    partyClusters.forEach((cl, ci) => {
+      const grp = new THREE.Group();
+      for (let i = 0; i < 3; i++) {
+        const gm = new THREE.Group();
+        const a = (i / 3) * Math.PI * 2;
+        gm.position.set(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4);
+        const dress = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.28, 0.72, 4, 8),
+          new THREE.MeshStandardMaterial({ color: girlOutfitColors[(ci + i) % girlOutfitColors.length], roughness: 0.7 })
+        );
+        dress.position.y = 0.85; dress.castShadow = true;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshStandardMaterial({ color: '#e8c1a0' }));
+        head.position.y = 1.68;
+        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.24), new THREE.MeshStandardMaterial({ color: i === 1 ? '#3b2314' : '#e6c27a' }));
+        hair.position.set(0, 1.56, -0.1);
+        gm.add(dress, head, hair);
+        grp.add(gm);
+      }
+      grp.position.copy(cl.pos);
+      cl.mesh = grp;
+      scene.add(grp);
+    });
+
+    // 8c. Dutch Politie Cruisers (2 roving patrol cars!)
+    const policeCars = [];
+    const patrolPaths = [
+      [{ x: -145, z: 12 }, { x: 135, z: 12 }, { x: 135, z: 155 }, { x: -145, z: 155 }],
+      [{ x: 0, z: 155 }, { x: 0, z: 12 }, { x: -145, z: 12 }, { x: -145, z: 155 }]
+    ];
+    patrolPaths.forEach((path, idx) => {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.0, 4.9),
+        new THREE.MeshPhysicalMaterial({ map: policeStripeTex, clearcoat: 0.9, roughness: 0.22 })
+      );
+      body.position.y = 0.8; body.castShadow = true;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 2.5), new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.25 }));
+      cab.position.set(0, 1.62, -0.2);
+      const barB = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.35), new THREE.MeshBasicMaterial({ color: '#2ca0ff' }));
+      barB.position.set(-0.42, 2.14, 0.1);
+      const barR = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.35), new THREE.MeshBasicMaterial({ color: '#ff2244' }));
+      barR.position.set(0.42, 2.14, 0.1);
+      grp.add(body, cab, barB, barR);
+      const start = path[0];
+      grp.position.set(start.x, 0, start.z);
+      scene.add(grp);
+      policeCars.push({
+        idx, path, wp: 1, pos: new THREE.Vector3(start.x, 0, start.z), rot: 0, mesh: grp, barB, barR, sirenOn: false
+      });
+    });
+
+    // 3D Particle Pool (Beer foam, Weed smoke, Fireworks, Dropped cans)
+    const particles = [];
+    const pGeo = new THREE.SphereGeometry(0.32, 6, 6);
+    function spawnParticles(pos, color, count, spread = 4, upSpeed = 6, life = 1.2, scale = 1) {
+      for (let i = 0; i < count; i++) {
+        if (particles.length > 140) break;
+        const m = new THREE.Mesh(
+          pGeo,
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.88 })
+        );
+        m.position.copy(pos);
+        m.scale.setScalar(scale * (0.7 + Math.random() * 0.8));
+        scene.add(m);
+        particles.push({
+          mesh: m,
+          vel: new THREE.Vector3((Math.random() - 0.5) * spread, upSpeed * (0.5 + Math.random() * 0.8), (Math.random() - 0.5) * spread),
+          life, maxLife: life, scale: m.scale.x
+        });
+      }
+    }
+
+    // 3D Floating GPS Waypoint Beacon
+    const gpsBeacon = new THREE.Mesh(
+      new THREE.ConeGeometry(1.8, 4.2, 8),
+      new THREE.MeshBasicMaterial({ color: '#ffd45a', transparent: true, opacity: 0.85 })
+    );
+    gpsBeacon.rotation.x = Math.PI;
+    scene.add(gpsBeacon);
+
+    // =========================================================================
+    // 9. GAME STATE, MISSIONS, SPEECH BUBBLES & SOCIAL FEED
+    // =========================================================================
+    const HS_KEY = 'jera_on_air_vi_best_v1';
+    const state = {
+      phase: 'title', // title | playing | axel | police | gameover
+      mode: 'survival', // survival | roam
+      time: 0,
+      score: 0,
+      best: parseInt(localStorage.getItem(HS_KEY) || '0', 10) || 0,
+      beerStock: 6,
+      beerHauledTotal: 0,
+      herbsStash: 0,
+      vibe: 100,
+      weedHaze: 0,
+      wanted: 0,
+      wantedCoolTimer: 0,
+      leaderIdx: 0,
+      inCar: false,
+      sprintBoost: 0,
+      dashTimer: 0,
+      dashCd: 0,
+      suicidalLive: false,
+      suicidalTimer: 18,
+      suicidalCd: 26,
+      axelTrance: false,
+      axelNextTimer: 46,
+      axelTaps: 0,
+      axelNeedle: 0.5,
+      axelDir: 1,
+      policeCooldown: 0,
+      policeMini: null,
+      missionIdx: 0,
+      currentZone: 'camp',
+      contextAction: null,
+      girlSlowed: false,
+      foamScreen: 0,
+      camShake: 0,
+      bubbles: [],
+      socialTimer: 0,
+      bannerTimer: 0,
+      gameOverReason: ''
+    };
+
+    const MISSIONS = [
+      { goalZone: 'supermarket', text: 'Drive to SUPERMARKT & load 10+ beer trays!', reward: 500, check: () => car.trays >= 10 },
+      { goalZone: 'unload', text: 'Haul overloaded beer to NILS at CAMP!', reward: 500, check: () => state.beerHauledTotal >= 10 },
+      { goalZone: 'eagle', text: 'Catch a band at EAGLE STAGE (ST 3×)!', reward: 500, check: () => state.currentZone === 'eagle' },
+      { goalZone: 'frituur', text: 'Eat Patat Speciaal at the FRITUUR!', reward: 500, check: () => state.currentZone === 'frituur' && state._ateFrituur },
+      { goalZone: 'coffeeshop', text: 'Buy Dutch herbs at DE GROENE OLIFANT!', reward: 500, check: () => state.herbsStash >= 1 },
+      { goalZone: 'cinema', text: 'Watch Bud Spencer & Terence Hill at KINO!', reward: 500, check: () => state.currentZone === 'cinema' }
+    ];
+
+    // DOM References
+    const hud = document.getElementById('hud');
+    const controls = document.getElementById('controls');
+    const titleModal = document.getElementById('title-modal');
+    const axelModal = document.getElementById('axel-modal');
+    const policeModal = document.getElementById('police-modal');
+    const gameoverModal = document.getElementById('gameover-modal');
+    const bubbleLayer = document.getElementById('bubble-layer');
+    document.getElementById('title-hs').textContent = `BEST RESPECT: ${state.best}`;
+
+    function showBanner(main, sub, dur = 2.6) {
+      document.getElementById('cb-main').textContent = main;
+      document.getElementById('cb-sub').textContent = sub;
+      document.getElementById('center-banner').classList.add('show');
+      state.bannerTimer = dur;
+    }
+
+    function showSocial(handle, body, dur = 3.6) {
+      document.getElementById('social-handle').textContent = handle;
+      document.getElementById('social-body').textContent = body;
+      document.getElementById('social-toast').classList.add('show');
+      state.socialTimer = dur;
+    }
+
+    function addBubble(text, worldPos, cls = '', dur = 2.5) {
+      if (state.bubbles.length > 7) {
+        const old = state.bubbles.shift();
+        old.el.remove();
+      }
+      const el = document.createElement('div');
+      el.className = `speech-bubble ${cls}`;
+      el.textContent = text;
+      bubbleLayer.appendChild(el);
+      state.bubbles.push({ el, pos: worldPos.clone(), life: dur });
+    }
+
+    function addScore(pts) {
+      const fMult = squad[state.leaderIdx].id === 'florian' && (state.currentZone === 'eagle' || state.currentZone === 'vulture' || state.currentZone === 'hawk') ? 1.25 : 1.0;
+      const stMult = state.suicidalLive && state.currentZone === 'eagle' ? 3.0 : 1.0;
+      const gain = Math.round(pts * fMult * stMult);
+      state.score += gain;
+      if (state.score > state.best) {
+        state.best = state.score;
+        localStorage.setItem(HS_KEY, String(state.best));
+      }
+      return gain;
+    }
+
+    function updateLeaderVisuals() {
+      squad.forEach((f, i) => {
+        f.mesh.userData.halo.visible = (i === state.leaderIdx && !state.inCar);
+      });
+      const info = CREW_INFO[state.leaderIdx];
+      document.getElementById('leader-pill').textContent = info.badge;
+      document.getElementById('swap-lbl').textContent = info.name;
+    }
+
+    // =========================================================================
+    // 10. ACTIONS, MINIGAMES (Axel 17g Coffee + Kim Police Dance & Sing Escape)
+    // =========================================================================
+    function getPlayerPos() {
+      return state.inCar ? car.pos : squad[state.leaderIdx].pos;
+    }
+
+    function performContextAction() {
+      audio.init();
+      if (state.phase !== 'playing') return;
+      const act = state.contextAction;
+      const pPos = getPlayerPos();
+
+      if (act === 'wakeAxel') {
+        openAxelMinigame();
+        return;
+      }
+      if (act === 'loadBeer') {
+        if (car.trays < 20) {
+          const add = squad[state.leaderIdx].id === 'kim' ? 2 : 1;
+          car.trays = Math.min(20, car.trays + add);
+          updateCarBeerVisuals();
+          const gained = addScore(40 * add);
+          audio.sfxLoadBeer();
+          spawnParticles(car.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffd45a', 6, 3, 4, 0.7, 0.7);
+          addBubble(`+${add} NL PILS! (${car.trays}/20)`, car.pos.clone().add(new THREE.Vector3(0, 3.2, 0)), 'kim', 1.6);
+          if (car.trays >= 10 && car.trays - add < 10) {
+            state.wanted = Math.max(state.wanted, 1);
+            showBanner('OVERLOADED!! 2.5× HAUL', 'CAREFUL: DUTCH POLITIE WATCHING!', 2.8);
+            showSocial('@PolitieLimburg', '👀 Spotted a hatchback sagging with 24-pack beer trays near Supermarkt...', 4.2);
+          }
+          if (gained > 0 && car.trays === 20) {
+            showBanner('MAX 20 TRAYS!!', 'HAUL IT BACK TO NILS AT CAMP!', 2.8);
+          }
+        }
+        return;
+      }
+      if (act === 'unloadBeer') {
+        if (car.trays > 0) {
+          const trays = car.trays;
+          const mult = trays >= 10 ? 2.5 : 1.0;
+          const pts = Math.round(trays * 55 * mult);
+          state.score += pts;
+          state.beerHauledTotal += trays;
+          state.beerStock = Math.min(30, state.beerStock + trays);
+          car.trays = 0;
+          updateCarBeerVisuals();
+          state.vibe = Math.min(100, state.vibe + 25);
+          state.weedHaze = Math.max(0, state.weedHaze - 20);
+          audio.sfxCash();
+          spawnParticles(nils.pos.clone().add(new THREE.Vector3(0, 2.6, 0)), '#ffd45a', 20, 8, 9, 1.4, 0.9);
+          spawnParticles(nils.pos.clone().add(new THREE.Vector3(0, 2.4, 0)), '#ffffff', 16, 7, 8, 1.1, 0.8);
+          state.foamScreen = 0.7;
+          addBubble('BEST DAY EVER!! LEGENDARY HAUL!', nils.pos.clone().add(new THREE.Vector3(0, 3, 0)), 'nils', 3.0);
+          showBanner(trays >= 10 ? 'OVERLOAD JACKPOT!' : 'BEER DELIVERED!', `+${pts} RESPECT · ${trays} TRAYS`, 2.8);
+          showSocial('@NilsCampBoss', `Just banked ${trays} trays at Camp!! Come get a cold one! 🍺🔥`, 4.0);
+        }
+        return;
+      }
+      if (act === 'toastNils') {
+        addScore(150);
+        state.vibe = Math.min(100, state.vibe + 25);
+        state.beerStock = Math.max(state.beerStock, 10);
+        audio.sfxBeerOpen();
+        spawnParticles(nils.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#fff8dc', 16, 6, 7, 1.1, 0.85);
+        state.foamScreen = 0.65;
+        addBubble('PROOST!! COME ON, LET’S DANCE!', nils.pos.clone().add(new THREE.Vector3(0, 3, 0)), 'nils', 2.8);
+        return;
+      }
+      if (act === 'frituur') {
+        state._ateFrituur = true;
+        addScore(250);
+        state.vibe = Math.min(100, state.vibe + 35);
+        state.weedHaze = Math.max(0, state.weedHaze - 45);
+        state.sprintBoost = 8.0;
+        audio.sfxFrituur();
+        spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffbe3d', 12, 4, 6, 1.0, 0.7);
+        showBanner('PATAT SPECIAAL!', '+250 PTS · VIBE UP · HAZE CLEARED', 2.2);
+        addBubble('FRIKANDEL SPECIAAL SAVED MY LIFE', pPos.clone().add(new THREE.Vector3(0, 2.8, 0)), 'florian', 2.4);
+        return;
+      }
+      if (act === 'coffeeshop') {
+        state.herbsStash += 1;
+        addScore(350);
+        state.weedHaze = Math.min(92, state.weedHaze + 14);
+        state.wanted = Math.max(state.wanted, 1);
+        audio.sfxCash();
+        spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.4, 0)), '#6bff4e', 14, 5, 6, 1.2, 0.9);
+        showBanner('DUTCH HERBS ACQUIRED!', '+350 PTS · ELEPHANT SMELLS IT!', 2.4);
+        showSocial('@DeGroeneOlifant', '🌿 Fresh Dutch herbs left the shop. Watch out for the giant elephant!', 4.0);
+        return;
+      }
+      // Default: Drink a beer!
+      if (state.beerStock > 0) {
+        state.beerStock--;
+        const gained = addScore(75);
+        state.vibe = Math.min(100, state.vibe + 10);
+        state.weedHaze = Math.max(0, state.weedHaze - 6);
+        audio.sfxBeerOpen();
+        spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.1, 0)), '#fff7d6', 10, 4.5, 5.5, 0.9, 0.65);
+        state.foamScreen = Math.max(state.foamScreen, 0.35);
+        const ldr = squad[state.leaderIdx];
+        addBubble(ldr.id === 'kim' ? `TROOPER! +${gained}` : `PROOST! +${gained}`, pPos.clone().add(new THREE.Vector3(0, 2.8, 0)), ldr.id, 1.8);
+      } else {
+        addBubble('OUT OF BEER! HIT SUPERMARKT OR NILS!', pPos.clone().add(new THREE.Vector3(0, 2.8, 0)), 'kim', 2.0);
+      }
+    }
+
+    function updateCarBeerVisuals() {
+      car.trayMeshes.forEach((m, i) => { m.visible = i < car.trays; });
+    }
+
+    function toggleCar() {
+      audio.init();
+      if (state.phase !== 'playing') return;
+      if (state.axelTrance && !state.inCar) {
+        addBubble('CAN’T LEAVE! AXEL IS WEIGHING 17g!', squad[state.leaderIdx].pos.clone().add(new THREE.Vector3(0, 2.8, 0)), 'axel', 2.2);
+        return;
+      }
+      if (state.inCar) {
+        state.inCar = false;
+        const exitOffset = new THREE.Vector3(-Math.cos(car.rot) * 2.8, 0, Math.sin(car.rot) * 2.8);
+        squad.forEach((f, idx) => {
+          f.pos.copy(car.pos).add(exitOffset).add(new THREE.Vector3(idx * 0.9 - 0.9, 0, (idx % 2) * 0.9));
+          f.mesh.visible = true;
+          f.mesh.position.copy(f.pos);
+        });
+        updateLeaderVisuals();
+      } else {
+        const d = squad[state.leaderIdx].pos.distanceTo(car.pos);
+        if (d < 8.5) {
+          state.inCar = true;
+          squad.forEach((f) => { f.mesh.visible = false; });
+          audio.sfxHorn();
+          addBubble('ALL IN! LET’S ROLL!', car.pos.clone().add(new THREE.Vector3(0, 3.2, 0)), 'kim', 1.8);
+        } else {
+          addBubble('WALK CLOSER TO THE CAR!', squad[state.leaderIdx].pos.clone().add(new THREE.Vector3(0, 2.8, 0)), 'kim', 1.6);
+        }
+      }
+    }
+
+    function triggerDash() {
+      audio.init();
+      if (state.phase !== 'playing') return;
+      if (state.inCar) {
+        car.speed = Math.min(34, car.speed + 8);
+        audio.sfxHorn();
+        spawnParticles(car.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), '#e2e8f0', 8, 4, 2.5, 0.6, 0.8);
+        return;
+      }
+      if (state.dashCd <= 0) {
+        state.dashTimer = 0.42;
+        state.dashCd = squad[state.leaderIdx].id === 'axel' ? 1.4 : 2.1;
+        if (state.girlSlowed) {
+          addScore(60);
+          spawnParticles(getPlayerPos().clone().add(new THREE.Vector3(0, 2, 0)), '#fff7d6', 10, 5, 5, 0.8, 0.65);
+          addBubble('CHEERS & BOUNCE! +60', getPlayerPos().clone().add(new THREE.Vector3(0, 2.8, 0)), 'kim', 1.6);
+        }
+      }
+    }
+
+    function swapLeader() {
+      audio.init();
+      state.leaderIdx = (state.leaderIdx + 1) % squad.length;
+      updateLeaderVisuals();
+      const l = CREW_INFO[state.leaderIdx];
+      addBubble(`${l.name} TAKES LEAD!`, getPlayerPos().clone().add(new THREE.Vector3(0, 2.8, 0)), l.id.toLowerCase(), 1.5);
+    }
+
+    // --- Axel 17.0g Coffee Wake-Up Minigame ---
+    function triggerAxelCoffee() {
+      if (state.axelTrance || state.phase !== 'playing') return;
+      state.axelTrance = true;
+      state.axelTaps = 0;
+      addBubble('16.8g... 17.2g... NO!! MUST BE 17.0g!!', squad[2].pos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'axel', 4.0);
+      showSocial('@AxelCoffeeLab', '☕ Axel stopped mid-festival to calibrate 17.0g beans. Someone wake him!', 4.2);
+      document.getElementById('chip-axel').classList.add('show');
+    }
+
+    function openAxelMinigame() {
+      state.phase = 'axel';
+      state.axelTaps = 0;
+      document.getElementById('btn-axel-tap').textContent = 'TAP TO WEIGH & WAKE! (0/3)';
+      axelModal.classList.remove('hidden');
+      audio.sfxCoffee();
+    }
+
+    function handleAxelTap() {
+      audio.init();
+      if (state.phase !== 'axel') return;
+      const grams = 15 + state.axelNeedle * 4;
+      const perfect = Math.abs(grams - 17.0) <= 0.25;
+      state.axelTaps++;
+      audio.sfxCoffee();
+      if (perfect || state.axelTaps >= 3) {
+        state.axelTrance = false;
+        state.axelNextTimer = 48;
+        state.sprintBoost = 7.0;
+        const pts = perfect ? 350 : 200;
+        state.score += pts;
+        axelModal.classList.add('hidden');
+        document.getElementById('chip-axel').classList.remove('show');
+        state.phase = 'playing';
+        showBanner(perfect ? 'PERFECT 17.0g!!' : 'AXEL AWAKE!!', `+${pts} PTS · ESPRESSO BOOST!`, 2.4);
+        addBubble('OH! SUICIDAL TENDENCIES ARE ON!!', squad[2].pos.clone().add(new THREE.Vector3(0, 3, 0)), 'axel', 2.4);
+      } else {
+        document.getElementById('btn-axel-tap').textContent = `TAP TO WEIGH & WAKE! (${state.axelTaps}/3)`;
+      }
+    }
+
+    // --- Dutch Politie License Check + Kim's 4-Lane Dance & Sing Escape ---
+    function triggerPoliceCheck() {
+      if (state.phase !== 'playing' && state.phase !== 'axel') return;
+      axelModal.classList.add('hidden');
+      state.phase = 'police';
+      car.speed = 0;
+      const seqLen = 6;
+      const seq = Array.from({ length: seqLen }, () => Math.floor(Math.random() * 4));
+      state.policeMini = {
+        seq,
+        step: 0,
+        hits: 0,
+        timer: 0,
+        stepDur: 1.15,
+        resolved: false
+      };
+      // Pull Kim out in front of car for the GTA headlights cutscene!
+      squad[0].mesh.visible = true;
+      squad[0].mesh.position.copy(car.pos).add(new THREE.Vector3(Math.sin(car.rot) * 3.8, 0, Math.cos(car.rot) * 3.8));
+      squad[0].mesh.lookAt(car.pos.x + Math.sin(car.rot) * 10, 1, car.pos.z + Math.cos(car.rot) * 10);
+      policeModal.classList.remove('hidden');
+      highlightDanceLane(seq[0]);
+      document.getElementById('rhythm-prompt').textContent = `TAP: ${['🕺 GROOVE', '🎤 SING', '🤘 SHRED', '💃 SPIN'][seq[0]]} (1/${seqLen})`;
+      document.getElementById('rhythm-fill').style.width = '0%';
+      audio.sfxHorn();
+      addBubble('RIJBEWIJS & BIERCONTROLE!!', car.pos.clone().add(new THREE.Vector3(0, 3.2, 0)), 'police', 3.0);
+    }
+
+    function highlightDanceLane(lane) {
+      document.querySelectorAll('.dance-pad').forEach((b, i) => {
+        b.classList.toggle('target', i === lane);
+      });
+    }
+
+    function handleDancePad(lane) {
+      audio.init();
+      const pm = state.policeMini;
+      if (state.phase !== 'police' || !pm || pm.resolved) return;
+      const target = pm.seq[pm.step];
+      const ok = lane === target;
+      if (ok) pm.hits++;
+      audio.sfxDanceNote(lane, ok);
+      // Animate Kim's wild dance pose!
+      squad[0].mesh.rotation.y += (ok ? 0.9 : -0.4);
+      squad[0].mesh.userData.armR.rotation.x = ok ? -2.4 : -0.4;
+      squad[0].mesh.userData.armL.rotation.x = ok ? -2.2 : -0.2;
+      spawnParticles(squad[0].mesh.position.clone().add(new THREE.Vector3(0, 2.2, 0)), ok ? '#ffd45a' : '#ff3355', 8, 4, 5, 0.7, 0.6);
+
+      pm.step++;
+      document.getElementById('rhythm-fill').style.width = `${(pm.step / pm.seq.length) * 100}%`;
+      if (pm.step >= pm.seq.length) {
+        finishPoliceMinigame();
+      } else {
+        pm.timer = 0;
+        const next = pm.seq[pm.step];
+        highlightDanceLane(next);
+        document.getElementById('rhythm-prompt').textContent = `TAP: ${['🕺 GROOVE', '🎤 SING', '🤘 SHRED', '💃 SPIN'][next]} (${pm.step + 1}/${pm.seq.length})`;
+      }
+    }
+
+    function finishPoliceMinigame() {
+      const pm = state.policeMini;
+      pm.resolved = true;
+      const need = squad[state.leaderIdx].id === 'kim' ? 3 : 4; // Kim leader perk!
+      const pass = pm.hits >= need;
+      policeModal.classList.add('hidden');
+      state.policeCooldown = 16;
+      state.wanted = 0;
+      if (state.inCar) squad[0].mesh.visible = false;
+      state.phase = 'playing';
+
+      if (pass) {
+        state.score += 600;
+        state.vibe = Math.min(100, state.vibe + 18);
+        audio.sfxCash();
+        showBanner('KIM ESCAPED!!', '+600 PTS · COPS LOVED IT · KEPT ALL BEER!', 3.0);
+        addBubble('HAHA LEGEND! RIJD MAAR DOOR!', car.pos.clone().add(new THREE.Vector3(0, 3.2, 0)), 'police', 3.0);
+        showSocial('@PolitieLimburg', '🕺 Officer stunned by Kim’s roadside singing & dancing. Let them keep the beer!', 4.5);
+      } else {
+        const lost = Math.min(car.trays, 4);
+        car.trays -= lost;
+        updateCarBeerVisuals();
+        state.vibe = Math.max(10, state.vibe - 15);
+        showBanner('BEER CONFISCATED!', `LOST ${lost} TRAYS · TRY DANCING FASTER!`, 2.8);
+      }
+    }
+
+    function triggerSuicidalTendencies() {
+      state.suicidalLive = true;
+      state.suicidalTimer = 20;
+      state.suicidalCd = 38;
+      document.getElementById('chip-st').classList.add('show');
+      showBanner('SUICIDAL TENDENCIES!', 'EAGLE STAGE LIVE · 3× POINTS!!', 3.2);
+      showSocial('@JeraFestLive', '🤘🔥 SUICIDAL TENDENCIES JUST HIT EAGLE STAGE!! RUN TO THE PIT!!', 4.5);
+      addBubble('YOU CAN’T BRING ME DOWN!!', new THREE.Vector3(0, 11, -148), 'florian', 3.2);
+    }
+
+    function triggerGameOver(title, quote) {
+      state.phase = 'gameover';
+      document.getElementById('go-title').textContent = title;
+      document.getElementById('go-quote').textContent = quote;
+      document.getElementById('go-score').textContent = state.score;
+      document.getElementById('go-beer').textContent = state.beerHauledTotal;
+      document.getElementById('go-best').textContent = state.best;
+      hud.classList.remove('active');
+      controls.classList.remove('active');
+      gameoverModal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 11. INPUT (iPhone Multi-Touch Floating Joystick + Desktop Keyboard)
+    // =========================================================================
+    const input = { x: 0, y: 0, keys: {} };
+    const joyZone = document.getElementById('joy-zone');
+    const joyKnob = document.getElementById('joy-knob');
+    let joyTouchId = null;
+    let joyCenter = { x: 0, y: 0 };
+
+    function setJoyVec(dx, dy) {
+      const maxR = 40;
+      const dist = Math.hypot(dx, dy);
+      const clamped = Math.min(maxR, dist);
+      const ang = Math.atan2(dy, dx);
+      const kx = Math.cos(ang) * clamped;
+      const ky = Math.sin(ang) * clamped;
+      joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
+      input.x = kx / maxR;
+      input.y = ky / maxR;
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      audio.init();
+      joyTouchId = e.pointerId;
+      const r = document.getElementById('joy-base').getBoundingClientRect();
+      joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      joyZone.setPointerCapture(e.pointerId);
+      setJoyVec(e.clientX - joyCenter.x, e.clientY - joyCenter.y);
+    });
+    joyZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyTouchId) return;
+      setJoyVec(e.clientX - joyCenter.x, e.clientY - joyCenter.y);
+    });
+    const endJoy = (e) => {
+      if (e.pointerId !== joyTouchId) return;
+      joyTouchId = null;
+      setJoyVec(0, 0);
+    };
+    joyZone.addEventListener('pointerup', endJoy);
+    joyZone.addEventListener('pointercancel', endJoy);
+
+    document.getElementById('btn-action').addEventListener('pointerdown', (e) => { e.preventDefault(); performContextAction(); });
+    document.getElementById('btn-car').addEventListener('pointerdown', (e) => { e.preventDefault(); toggleCar(); });
+    document.getElementById('btn-dash').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDash(); });
+    document.getElementById('btn-swap').addEventListener('pointerdown', (e) => { e.preventDefault(); swapLeader(); });
+    document.getElementById('btn-axel-tap').addEventListener('pointerdown', (e) => { e.preventDefault(); handleAxelTap(); });
+    document.querySelectorAll('.dance-pad').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleDancePad(parseInt(btn.dataset.lane, 10));
+      });
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      audio.init();
+      document.getElementById('btn-mute').textContent = audio.toggleMute() ? '🔇' : '🔊';
+    });
+    document.getElementById('btn-radio').addEventListener('click', () => {
+      audio.init();
+      const name = audio.cycleRadio();
+      showSocial('📻 CAR & FEST RADIO', `Now tuned to: ${name}`, 2.4);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      input.keys[k] = true;
+      if (state.phase === 'police') {
+        if (k === '1' || k === 'a') handleDancePad(0);
+        if (k === '2' || k === 's') handleDancePad(1);
+        if (k === '3' || k === 'd') handleDancePad(2);
+        if (k === '4' || k === 'f') handleDancePad(3);
+        return;
+      }
+      if (state.phase === 'axel' && (k === ' ' || k === 'e' || k === 'enter')) {
+        handleAxelTap();
+        return;
+      }
+      if (state.phase === 'playing') {
+        if (k === 'e' || k === ' ') performContextAction();
+        if (k === 'f') toggleCar();
+        if (k === 'shift') triggerDash();
+        if (k === 'q') swapLeader();
+        if (k === 'r') {
+          const name = audio.cycleRadio();
+          showSocial('📻 RADIO', `Tuned to: ${name}`, 2.2);
+        }
+      }
+    });
+    window.addEventListener('keyup', (e) => { input.keys[e.key.toLowerCase()] = false; });
+
+    function startGame(mode) {
+      audio.init();
+      state.mode = mode;
+      state.phase = 'playing';
+      state.time = 0;
+      state.score = 0;
+      state.beerStock = 6;
+      state.beerHauledTotal = 0;
+      state.herbsStash = 0;
+      state.vibe = 100;
+      state.weedHaze = 0;
+      state.wanted = 0;
+      state.inCar = false;
+      state.leaderIdx = 0;
+      state.axelTrance = false;
+      state.axelNextTimer = 42;
+      state.suicidalLive = false;
+      state.suicidalCd = 18;
+      state.missionIdx = 0;
+      state._ateFrituur = false;
+      car.pos.set(126, 0, 18);
+      car.rot = -Math.PI * 0.5;
+      car.speed = 0;
+      car.trays = 0;
+      updateCarBeerVisuals();
+      car.mesh.position.copy(car.pos);
+      car.mesh.rotation.y = car.rot;
+      squad.forEach((f, i) => {
+        f.pos.set(122 + (i - 1) * 2.2, 0, 26 + (i % 2) * 1.5);
+        f.mesh.visible = true;
+        f.mesh.position.copy(f.pos);
+      });
+      elephant.pos.set(-42, 0, -68);
+      titleModal.classList.add('hidden');
+      gameoverModal.classList.add('hidden');
+      axelModal.classList.add('hidden');
+      policeModal.classList.add('hidden');
+      document.getElementById('chip-st').classList.remove('show');
+      document.getElementById('chip-axel').classList.remove('show');
+      document.getElementById('chip-elephant').classList.remove('show');
+      hud.classList.add('active');
+      controls.classList.add('active');
+      updateLeaderVisuals();
+      showBanner('JERA ON AIR VI', mode === 'survival' ? 'SURVIVE THE WEEKEND!' : 'ENDLESS FREE ROAM!', 2.6);
+      showSocial('@NilsCampBoss', 'Welcome to Camp! Jump in the car & overload Dutch beer at Supermarkt! 🍺🚗', 4.5);
+    }
+
+    document.getElementById('btn-start-survival').addEventListener('click', () => startGame('survival'));
+    document.getElementById('btn-start-roam').addEventListener('click', () => startGame('roam'));
+    document.getElementById('btn-retry').addEventListener('click', () => startGame('survival'));
+    document.getElementById('btn-retry-roam').addEventListener('click', () => startGame('roam'));
+
+    // =========================================================================
+    // 12. COLLISION, MINIMAP, FX OVERLAY & MAIN LOOP
+    // =========================================================================
+    function resolveWorldBoundsAndColliders(pos, radius, isCar) {
+      pos.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, pos.x));
+      pos.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, pos.z));
+      for (let i = 0; i < BUILDING_COLLIDERS.length; i++) {
+        const c = BUILDING_COLLIDERS[i];
+        if (!c.blocksFoot && !isCar) continue;
+        const cx = Math.max(c.minX, Math.min(pos.x, c.maxX));
+        const cz = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+        const dx = pos.x - cx;
+        const dz = pos.z - cz;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < radius * radius) {
+          const d = Math.sqrt(d2) || 0.001;
+          const push = radius - d;
+          pos.x += (dx / d) * push;
+          pos.z += (dz / d) * push;
+          if (isCar) car.speed *= 0.72;
+        }
+      }
+      // Keep car outside pedestrian festival fence at z = -6
+      if (isCar && pos.z < -2.2 && pos.x > -108 && pos.x < 96) {
+        pos.z = -2.2;
+        car.speed *= 0.65;
+      }
+    }
+
+    function drawMinimap() {
+      const w = 192, h = 192;
+      miniCtx.clearRect(0, 0, w, h);
+      miniCtx.fillStyle = '#19221d';
+      miniCtx.fillRect(0, 0, w, h);
+
+      const scale = w / 390;
+      const toX = (wx) => w * 0.5 + wx * scale;
+      const toY = (wz) => h * 0.5 + wz * scale;
+
+      // Festival dirt area
+      miniCtx.fillStyle = '#5c4b39';
+      miniCtx.fillRect(toX(-112), toY(-178), 208 * scale, 172 * scale);
+
+      // Roads
+      miniCtx.strokeStyle = '#3f4452';
+      miniCtx.lineWidth = 7;
+      ROADS.forEach((r) => {
+        miniCtx.beginPath();
+        miniCtx.moveTo(toX(r.x1), toY(r.z1));
+        miniCtx.lineTo(toX(r.x2), toY(r.z2));
+        miniCtx.stroke();
+      });
+
+      // Zones
+      Object.values(ZONES).forEach((z) => {
+        miniCtx.fillStyle = z.color;
+        miniCtx.beginPath();
+        miniCtx.arc(toX(z.x), toY(z.z), 5.2, 0, Math.PI * 2);
+        miniCtx.fill();
+      });
+
+      // GPS Target pulse
+      const m = MISSIONS[state.missionIdx % MISSIONS.length];
+      const targetZ = state.axelTrance ? { x: squad[2].pos.x, z: squad[2].pos.z } : ZONES[m.goalZone];
+      const pulse = 7 + Math.sin(state.time * 8) * 3;
+      miniCtx.strokeStyle = '#ffd45a';
+      miniCtx.lineWidth = 2.5;
+      miniCtx.beginPath();
+      miniCtx.arc(toX(targetZ.x), toY(targetZ.z), pulse, 0, Math.PI * 2);
+      miniCtx.stroke();
+
+      // Weed Elephant blip
+      miniCtx.fillStyle = '#6bff4e';
+      miniCtx.beginPath();
+      miniCtx.arc(toX(elephant.pos.x), toY(elephant.pos.z), 4.5, 0, Math.PI * 2);
+      miniCtx.fill();
+
+      // Police blips
+      policeCars.forEach((pc) => {
+        miniCtx.fillStyle = (Math.sin(state.time * 16 + pc.idx) > 0) ? '#2ca0ff' : '#ff3355';
+        miniCtx.beginPath();
+        miniCtx.arc(toX(pc.pos.x), toY(pc.pos.z), 4.0, 0, Math.PI * 2);
+        miniCtx.fill();
+      });
+
+      // Player arrow
+      const pPos = getPlayerPos();
+      const pRot = state.inCar ? car.rot : squad[state.leaderIdx].rot;
+      miniCtx.save();
+      miniCtx.translate(toX(pPos.x), toY(pPos.z));
+      miniCtx.rotate(-pRot + Math.PI);
+      miniCtx.fillStyle = '#fff';
+      miniCtx.beginPath();
+      miniCtx.moveTo(0, -6.5);
+      miniCtx.lineTo(5, 5.5);
+      miniCtx.lineTo(0, 3);
+      miniCtx.lineTo(-5, 5.5);
+      miniCtx.closePath();
+      miniCtx.fill();
+      miniCtx.restore();
+    }
+
+    function drawFxOverlay(dt) {
+      if (fxCanvas.width !== window.innerWidth || fxCanvas.height !== window.innerHeight) {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      }
+      const w = fxCanvas.width, h = fxCanvas.height;
+      fxCtx.clearRect(0, 0, w, h);
+
+      // Weed Haze psychedelic green-purple vignette
+      if (state.weedHaze > 12) {
+        const a = Math.min(0.45, (state.weedHaze - 12) / 170);
+        const g = fxCtx.createRadialGradient(w * 0.5, h * 0.5, w * 0.22, w * 0.5, h * 0.5, w * 0.72);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, `rgba(${Math.sin(state.time * 2) > 0 ? 70 : 120}, 210, 80, ${a})`);
+        fxCtx.fillStyle = g;
+        fxCtx.fillRect(0, 0, w, h);
+      }
+
+      // Beer foam splash droplets
+      if (state.foamScreen > 0.01) {
+        state.foamScreen = Math.max(0, state.foamScreen - dt * 0.9);
+        fxCtx.fillStyle = `rgba(255, 248, 220, ${state.foamScreen * 0.6})`;
+        for (let i = 0; i < 14; i++) {
+          const sx = ((i * 197 + 43) % 100) / 100 * w;
+          const sy = ((i * 131 + 17) % 100) / 100 * h;
+          fxCtx.beginPath();
+          fxCtx.arc(sx, sy, 6 + (i % 5) * 4, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+      }
+
+      // Police siren edge flash when Wanted > 0 or inside cutscene
+      if (state.wanted > 0 || state.phase === 'police') {
+        const blue = Math.sin(state.time * 14) > 0;
+        const g = fxCtx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, blue ? 'rgba(30,136,255,0.22)' : 'rgba(255,40,80,0.22)');
+        g.addColorStop(0.18, 'rgba(0,0,0,0)');
+        g.addColorStop(0.82, 'rgba(0,0,0,0)');
+        g.addColorStop(1, blue ? 'rgba(255,40,80,0.22)' : 'rgba(30,136,255,0.22)');
+        fxCtx.fillStyle = g;
+        fxCtx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function updateHud() {
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      const beerEl = document.getElementById('hud-beer');
+      if (state.inCar || car.trays > 0) {
+        beerEl.textContent = `${car.trays}/20${car.trays >= 10 ? '!' : ''}`;
+        beerEl.classList.toggle('overload', car.trays >= 10);
+      } else {
+        beerEl.textContent = `${state.beerStock} CAN`;
+        beerEl.classList.remove('overload');
+      }
+      document.getElementById('bar-vibe').style.width = `${Math.max(0, Math.min(100, state.vibe))}%`;
+      document.getElementById('bar-weed').style.width = `${Math.max(0, Math.min(100, state.weedHaze))}%`;
+
+      for (let i = 1; i <= 3; i++) {
+        const s = document.getElementById(`star-${i}`);
+        s.classList.toggle('lit', state.wanted >= i);
+        s.classList.toggle('siren', state.wanted >= i && state.policeCooldown <= 0);
+      }
+
+      const zInfo = ZONES[state.currentZone];
+      document.getElementById('minimap-zone').textContent = zInfo ? zInfo.label : 'YSSELSTEYN';
+
+      const m = MISSIONS[state.missionIdx % MISSIONS.length];
+      document.getElementById('mission-text').textContent = state.axelTrance
+        ? '☕ Rush to AXEL & tap WAKE (17.0g coffee)!'
+        : m.text;
+
+      // Context action button label
+      const btnA = document.getElementById('btn-action');
+      const actIco = document.getElementById('act-ico');
+      const actLbl = document.getElementById('act-lbl');
+      let ico = '🍺', lbl = 'DRINK', hi = false;
+      if (state.contextAction === 'wakeAxel') { ico = '☕'; lbl = 'WAKE!'; hi = true; }
+      else if (state.contextAction === 'loadBeer') { ico = '📦'; lbl = 'LOAD'; hi = true; }
+      else if (state.contextAction === 'unloadBeer') { ico = '🎉'; lbl = 'UNLOAD'; hi = true; }
+      else if (state.contextAction === 'toastNils') { ico = '🙌'; lbl = 'NILS'; hi = true; }
+      else if (state.contextAction === 'frituur') { ico = '🍟'; lbl = 'EAT'; hi = true; }
+      else if (state.contextAction === 'coffeeshop') { ico = '🌿'; lbl = 'BUY'; hi = true; }
+      actIco.textContent = ico;
+      actLbl.textContent = lbl;
+      btnA.classList.toggle('highlight', hi);
+
+      document.getElementById('car-lbl').textContent = state.inCar ? 'EXIT' : 'CAR';
+      document.getElementById('dash-lbl').textContent = state.inCar ? 'BOOST' : 'DASH';
+    }
+
+    function updateBubbles(dt) {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      for (let i = state.bubbles.length - 1; i >= 0; i--) {
+        const b = state.bubbles[i];
+        b.life -= dt;
+        b.pos.y += dt * 0.35;
+        if (b.life <= 0) {
+          b.el.remove();
+          state.bubbles.splice(i, 1);
+          continue;
+        }
+        const v = b.pos.clone().project(camera);
+        if (v.z > 1) {
+          b.el.style.opacity = '0';
+          continue;
+        }
+        const x = (v.x * 0.5 + 0.5) * vw;
+        const y = (-v.y * 0.5 + 0.5) * vh;
+        b.el.style.left = `${x}px`;
+        b.el.style.top = `${y}px`;
+        b.el.style.opacity = String(Math.min(1, b.life * 1.6));
+      }
+    }
+
+    // Dynamic screen timer
+    let lastScreenUpdate = 0;
+    const clock = new THREE.Clock();
+    const tmpDummy = new THREE.Object3D();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      state.time += dt;
+
+      // Dynamic GTA 6 sky cycle (golden hour <-> magenta dusk)
+      const dusk = (Math.sin(state.time * 0.045 - 0.8) + 1) * 0.5;
+      skyUniforms.uTopColor.value.setRGB(0.12 - dusk * 0.06, 0.43 - dusk * 0.31, 0.66 - dusk * 0.34);
+      skyUniforms.uMidColor.value.setRGB(1.0 - dusk * 0.25, 0.43 - dusk * 0.24, 0.54 + dusk * 0.14);
+      skyUniforms.uHorizonColor.value.setRGB(1.0 - dusk * 0.18, 0.76 - dusk * 0.32, 0.44 + dusk * 0.18);
+      skyUniforms.uNightMix.value = dusk * 0.75;
+
+      // Rotate Ferris wheel & Dutch windmills
+      ferrisWheel.rotation.z = state.time * 0.16;
+      windmillBlades.forEach((b, i) => { b.rotation.z = state.time * (0.42 + i * 0.08); });
+
+      // Bounce festival crowd & stage band silhouettes
+      if (crowdMesh) {
+        const beat = Math.abs(Math.sin(state.time * (state.suicidalLive ? 12 : 7)));
+        for (let i = 0; i < crowdMesh.count; i++) {
+          const cb = crowdBase[i];
+          tmpDummy.position.set(cb.x, 0.9 + Math.abs(Math.sin(state.time * 7 + cb.phase)) * 0.42, cb.z);
+          tmpDummy.scale.set(1, 0.95 + beat * 0.08, 1);
+          tmpDummy.updateMatrix();
+          crowdMesh.setMatrixAt(i, tmpDummy.matrix);
+        }
+        crowdMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // Eagle Stage spotlights & Suicidal Tendencies pyro
+      spotCones.forEach((c, i) => {
+        c.rotation.z = Math.sin(state.time * (state.suicidalLive ? 3.5 : 1.4) + i * 1.4) * 0.55;
+        c.material.opacity = state.suicidalLive ? 0.26 : 0.13;
+      });
+      pyroFlames.forEach((f, i) => {
+        if (state.suicidalLive) {
+          const pulse = Math.max(0, Math.sin(state.time * 8 + i * 1.1));
+          f.material.opacity = pulse * 0.85;
+          f.scale.set(1, 0.6 + pulse * 0.9, 1);
+        } else {
+          f.material.opacity = 0;
+        }
+      });
+
+      // Nils permanently dancing at Camping Ground!
+      {
+        const nu = nils.mesh.userData;
+        nils.mesh.rotation.y = Math.sin(state.time * 1.4) * 0.9;
+        nu.armL.rotation.x = -0.7 - Math.abs(Math.sin(state.time * 6)) * 1.2;
+        nu.armR.rotation.x = -1.1 - Math.abs(Math.cos(state.time * 6)) * 1.0;
+        nu.legL.rotation.x = Math.sin(state.time * 6) * 0.35;
+        nu.legR.rotation.x = -Math.sin(state.time * 6) * 0.35;
+      }
+
+      // Update animated Eagle Stage & Bud Spencer Cinema canvases (~15 Hz)
+      if (state.time - lastScreenUpdate > 0.065) {
+        updateDynamicScreens(state.time, state.suicidalLive);
+        lastScreenUpdate = state.time;
+      }
+
+      // Update particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+          continue;
+        }
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.vel.y -= 7.5 * dt;
+        p.mesh.material.opacity = (p.life / p.maxLife) * 0.85;
+        p.mesh.scale.setScalar(p.scale * (0.4 + 0.6 * (p.life / p.maxLife)));
+      }
+
+      // Banner & Social Toast timers
+      if (state.bannerTimer > 0) {
+        state.bannerTimer -= dt;
+        if (state.bannerTimer <= 0) document.getElementById('center-banner').classList.remove('show');
+      }
+      if (state.socialTimer > 0) {
+        state.socialTimer -= dt;
+        if (state.socialTimer <= 0) document.getElementById('social-toast').classList.remove('show');
+      }
+
+      // Title screen live showcase orbit camera
+      if (state.phase === 'title') {
+        const a = state.time * 0.14;
+        camera.position.set(18 + Math.cos(a) * 112, 34, -46 + Math.sin(a) * 98);
+        camera.lookAt(0, 6, -98);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      // Axel 17.0g Coffee Minigame Needle Oscillation
+      if (state.phase === 'axel') {
+        state.axelNeedle += state.axelDir * dt * 1.45;
+        if (state.axelNeedle >= 1) { state.axelNeedle = 1; state.axelDir = -1; }
+        if (state.axelNeedle <= 0) { state.axelNeedle = 0; state.axelDir = 1; }
+        document.getElementById('axel-needle').style.left = `${state.axelNeedle * 100}%`;
+        document.getElementById('axel-grams').textContent = `${(15 + state.axelNeedle * 4).toFixed(1)}g`;
+      }
+
+      // Kim Police Dance & Sing Escape Timer
+      if (state.phase === 'police' && state.policeMini && !state.policeMini.resolved) {
+        const pm = state.policeMini;
+        pm.timer += dt;
+        if (pm.timer > pm.stepDur) {
+          handleDancePad(-1); // timeout miss
+        }
+        // Dramatic GTA headlights close-up camera!
+        const kp = squad[0].mesh.position;
+        camera.position.lerp(new THREE.Vector3(kp.x + Math.sin(car.rot) * 6.5, 2.8, kp.z + Math.cos(car.rot) * 6.5), 0.12);
+        camera.lookAt(kp.x, 1.5, kp.z);
+        updateBubbles(dt);
+        drawFxOverlay(dt);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      // Gameplay simulation
+      if (state.phase === 'playing') {
+        // Gather movement vector from joystick + keyboard
+        let mx = input.x;
+        let my = input.y;
+        if (input.keys['w'] || input.keys['arrowup']) my -= 1;
+        if (input.keys['s'] || input.keys['arrowdown']) my += 1;
+        if (input.keys['a'] || input.keys['arrowleft']) mx -= 1;
+        if (input.keys['d'] || input.keys['arrowright']) mx += 1;
+        const mLen = Math.hypot(mx, my);
+        if (mLen > 1) { mx /= mLen; my /= mLen; }
+
+        if (state.dashCd > 0) state.dashCd -= dt;
+        if (state.dashTimer > 0) state.dashTimer -= dt;
+        if (state.sprintBoost > 0) state.sprintBoost -= dt;
+        if (state.policeCooldown > 0) state.policeCooldown -= dt;
+
+        // Movement: Car vs On Foot
+        if (state.inCar) {
+          const heavy = car.trays >= 10 ? 0.8 : 1.0;
+          const accel = (-my) * 28 * heavy;
+          if (Math.abs(my) > 0.08) {
+            car.speed = Math.max(-13, Math.min(31 * heavy, car.speed + accel * dt));
+          } else {
+            car.speed *= Math.pow(0.24, dt);
+          }
+          if (Math.abs(car.speed) > 0.5) {
+            const dir = car.speed >= 0 ? 1 : -1;
+            car.rot -= mx * 2.35 * dir * dt;
+          }
+          car.pos.x += Math.sin(car.rot) * car.speed * dt;
+          car.pos.z += Math.cos(car.rot) * car.speed * dt;
+          resolveWorldBoundsAndColliders(car.pos, 2.35, true);
+          car.mesh.position.copy(car.pos);
+          car.mesh.rotation.y = car.rot;
+          car.wheels.forEach((w) => { w.rotation.x += car.speed * dt * 1.1; });
+          // Suspension sag & beer stack wobble!
+          const sag = car.trays * 0.008;
+          const wobble = car.trays >= 10 ? Math.sin(state.time * 12) * 0.06 * Math.abs(mx) : 0;
+          car.bodyPivot.rotation.x = -sag;
+          car.bodyPivot.rotation.z = wobble + mx * 0.05 * Math.min(1, Math.abs(car.speed) / 14);
+          // Sync hidden squad positions to car
+          squad.forEach((f) => f.pos.copy(car.pos));
+        } else {
+          const ldr = squad[state.leaderIdx];
+          let speed = 13.5;
+          if (state.sprintBoost > 0) speed *= 1.3;
+          if (state.dashTimer > 0) speed *= 1.9;
+          if (state.girlSlowed && state.dashTimer <= 0) speed *= 0.55;
+          if (state.weedHaze > 65) speed *= 0.72;
+          if (mLen > 0.08) {
+            // Slight weed sway at high haze!
+            const sway = state.weedHaze > 45 ? Math.sin(state.time * 4) * 0.25 : 0;
+            ldr.pos.x += (mx + sway * 0.4) * speed * dt;
+            ldr.pos.z += my * speed * dt;
+            ldr.rot = Math.atan2(mx, my);
+            resolveWorldBoundsAndColliders(ldr.pos, 0.9, false);
+          }
+          // Update squad followers in tight buddy formation (unless Axel is frozen in 17g coffee trance!)
+          squad.forEach((f, i) => {
+            if (i !== state.leaderIdx && !(f.id === 'axel' && state.axelTrance)) {
+              const target = new THREE.Vector3(
+                ldr.pos.x - Math.sin(ldr.rot) * (2.1 + i * 0.8) + (i === 1 ? -1.4 : 1.4),
+                0,
+                ldr.pos.z - Math.cos(ldr.rot) * (2.1 + i * 0.8)
+              );
+              f.pos.lerp(target, Math.min(1, dt * 5.2));
+              const ddx = ldr.pos.x - f.pos.x, ddz = ldr.pos.z - f.pos.z;
+              if (Math.hypot(ddx, ddz) > 0.5) f.rot = Math.atan2(ddx, ddz);
+            }
+            f.mesh.position.copy(f.pos);
+            f.mesh.rotation.y = f.rot;
+            const u = f.mesh.userData;
+            const moving = mLen > 0.12 && !(f.id === 'axel' && state.axelTrance);
+            const tWalk = state.time * 11 + i * 1.3;
+            u.legL.rotation.x = moving ? Math.sin(tWalk) * 0.5 : 0;
+            u.legR.rotation.x = moving ? -Math.sin(tWalk) * 0.5 : 0;
+            u.armR.rotation.x = f.id === 'axel' && state.axelTrance ? -1.2 : (moving ? Math.cos(tWalk) * 0.35 : -0.6);
+            if (f.id === 'axel' && u.propObj) u.propObj.rotation.z = Math.sin(state.time * 8) * 0.5;
+          });
+        }
+
+        const pPos = getPlayerPos();
+
+        // Determine nearest zone & context action
+        let nearest = null, bestD = Infinity;
+        Object.values(ZONES).forEach((z) => {
+          const d = Math.hypot(pPos.x - z.x, pPos.z - z.z);
+          if (d < z.r && d < bestD) { bestD = d; nearest = z.id; }
+        });
+        state.currentZone = nearest || 'streets';
+
+        state.contextAction = null;
+        if (state.axelTrance && pPos.distanceTo(squad[2].pos) < 6.5) {
+          state.contextAction = 'wakeAxel';
+        } else if (nearest === 'supermarket' && car.pos.distanceTo(new THREE.Vector3(ZONES.supermarket.x, 0, ZONES.supermarket.z)) < 16) {
+          state.contextAction = 'loadBeer';
+        } else if (nearest === 'unload' && car.trays > 0) {
+          state.contextAction = 'unloadBeer';
+        } else if (nearest === 'camp') {
+          state.contextAction = 'toastNils';
+        } else if (nearest === 'frituur') {
+          state.contextAction = 'frituur';
+        } else if (nearest === 'coffeeshop') {
+          state.contextAction = 'coffeeshop';
+        }
+
+        // Continuous Zone Scoring & Healing
+        if (nearest === 'eagle' || nearest === 'vulture' || nearest === 'hawk') {
+          const mult = state.axelTrance ? 0.5 : 1.0;
+          addScore((nearest === 'eagle' ? 32 : 24) * dt * mult);
+          state.vibe = Math.min(100, state.vibe + 3 * dt);
+        } else if (nearest === 'cinema') {
+          addScore(60 * dt);
+          state.weedHaze = Math.max(0, state.weedHaze - 12 * dt);
+          state.vibe = Math.min(100, state.vibe + 8 * dt);
+          state.wanted = Math.max(0, state.wanted - dt * 0.4);
+        } else if (nearest === 'patio') {
+          addScore(20 * dt);
+          if (Math.random() < dt * 1.4) {
+            spawnParticles(new THREE.Vector3(44, 1.8, -44), '#fff9db', 5, 4, 6, 0.9, 0.65);
+          }
+        }
+
+        // Passive survival drain in Survival Mode
+        if (state.mode === 'survival') {
+          state.vibe = Math.max(0, state.vibe - 0.85 * dt);
+          if (state.vibe <= 0) {
+            triggerGameOver('VIBE KILLED!', 'Grab a beer, hit the Frituur, or toast Nils at Camp!');
+          }
+        }
+
+        // Suicidal Tendencies Headliner Rush Timer
+        if (state.suicidalLive) {
+          state.suicidalTimer -= dt;
+          if (state.suicidalTimer <= 0) {
+            state.suicidalLive = false;
+            document.getElementById('chip-st').classList.remove('show');
+          }
+        } else {
+          state.suicidalCd -= dt;
+          if (state.suicidalCd <= 0) triggerSuicidalTendencies();
+        }
+
+        // Axel 17.0g Coffee Trance Timer
+        if (!state.axelTrance && !state.inCar) {
+          state.axelNextTimer -= dt;
+          if (state.axelNextTimer <= 0) triggerAxelCoffee();
+        }
+
+        // Giant Weed Elephant AI
+        {
+          const dEl = elephant.pos.distanceTo(pPos);
+          const chaseSpeed = state.herbsStash > 0 ? 11.2 : 8.2;
+          const dir = new THREE.Vector3().subVectors(pPos, elephant.pos);
+          dir.y = 0;
+          if (dir.length() > 3.5) {
+            dir.normalize();
+            elephant.pos.addScaledVector(dir, chaseSpeed * dt * (dEl > 55 ? 0.55 : 0.82));
+            elephant.rot = Math.atan2(dir.x, dir.z);
+          }
+          elephant.mesh.position.copy(elephant.pos);
+          elephant.mesh.rotation.y = elephant.rot;
+          const eu = elephant.mesh.userData;
+          eu.earL.rotation.y = Math.sin(state.time * 5) * 0.35;
+          eu.earR.rotation.y = -Math.sin(state.time * 5) * 0.35;
+          eu.trunk.rotation.x = Math.sin(state.time * 3) * 0.16;
+
+          document.getElementById('chip-elephant').classList.toggle('show', dEl < 28);
+          elephant.smokeTimer -= dt;
+          if (dEl < 28 && elephant.smokeTimer <= 0) {
+            elephant.smokeTimer = 0.55;
+            spawnParticles(elephant.pos.clone().add(new THREE.Vector3(Math.sin(elephant.rot) * 6, 3.2, Math.cos(elephant.rot) * 6)), '#6bff4e', 3, 5, 2.2, 1.8, 2.2);
+          }
+          if (dEl < 14) {
+            state.weedHaze = Math.min(100, state.weedHaze + (state.inCar ? 7 : 18) * dt);
+            elephant.trumpetCooldown -= dt;
+            if (elephant.trumpetCooldown <= 0) {
+              elephant.trumpetCooldown = 5.5;
+              audio.sfxElephant();
+              addBubble('PFRRRT!! SMOKE THIS WEED!!', elephant.pos.clone().add(new THREE.Vector3(0, 6.5, 0)), 'elephant', 2.4);
+            }
+          } else {
+            state.weedHaze = Math.max(0, state.weedHaze - 3.5 * dt);
+          }
+          if (state.weedHaze >= 100) {
+            if (state.mode === 'survival') {
+              triggerGameOver('GREENED OUT!!', 'The Giant Weed Elephant forced way too much weed on the crew!');
+            } else {
+              state.weedHaze = 55;
+              showBanner('WHOA… COUCH LOCK!', 'FREE ROAM: HAZE RESET TO 55%', 2.2);
+            }
+          }
+        }
+
+        // Party Girls AI
+        state.girlSlowed = false;
+        partyClusters.forEach((cl) => {
+          cl.phase += dt;
+          cl.mesh.rotation.y = Math.sin(cl.phase * 1.4) * 0.8;
+          cl.mesh.position.y = Math.abs(Math.sin(cl.phase * 6)) * 0.25;
+          const dG = cl.pos.distanceTo(pPos);
+          if (!state.inCar && dG < 7.2) {
+            state.girlSlowed = true;
+            addScore(15 * dt);
+            if (Math.random() < dt * 0.8) {
+              const lines = ['BEST DAY EVER!!', 'CHEERS!!', 'COME ON, LET’S DANCE!'];
+              addBubble(lines[Math.floor(Math.random() * lines.length)], cl.pos.clone().add(new THREE.Vector3(0, 2.5, 0)), 'girl', 1.8);
+              spawnParticles(cl.pos.clone().add(new THREE.Vector3(0, 2, 0)), '#fff8dc', 4, 3, 4, 0.8, 0.55);
+            }
+          }
+        });
+
+        // Dutch Politie Cruisers Patrol & Pull-Over Check
+        let chasing = false;
+        policeCars.forEach((pc) => {
+          const dP = pc.pos.distanceTo(pPos);
+          const flash = Math.sin(state.time * 18 + pc.idx) > 0;
+          pc.barB.material.color.setHex(flash ? 0x2ca0ff : 0x0f172a);
+          pc.barR.material.color.setHex(flash ? 0x0f172a : 0xff2244);
+
+          const detectRange = (car.trays >= 10 || state.herbsStash > 0) ? 38 : 18;
+          if (state.inCar && dP < detectRange && state.policeCooldown <= 0 && (car.trays >= 10 || state.wanted > 0 || state.herbsStash > 0)) {
+            chasing = true;
+            state.wanted = Math.max(state.wanted, car.trays >= 10 ? 2 : 1);
+            const toP = new THREE.Vector3().subVectors(car.pos, pc.pos);
+            toP.y = 0;
+            const len = toP.length();
+            if (len < 7.8) {
+              triggerPoliceCheck();
+              return;
+            }
+            toP.normalize();
+            pc.pos.addScaledVector(toP, 19 * dt);
+            pc.rot = Math.atan2(toP.x, toP.z);
+          } else {
+            const wp = pc.path[pc.wp];
+            const dx = wp.x - pc.pos.x, dz = wp.z - pc.pos.z;
+            const d = Math.hypot(dx, dz);
+            if (d < 4) {
+              pc.wp = (pc.wp + 1) % pc.path.length;
+            } else {
+              pc.pos.x += (dx / d) * 14 * dt;
+              pc.pos.z += (dz / d) * 14 * dt;
+              pc.rot = Math.atan2(dx, dz);
+            }
+          }
+          pc.mesh.position.copy(pc.pos);
+          pc.mesh.rotation.y = pc.rot;
+        });
+
+        // Mission progression
+        const m = MISSIONS[state.missionIdx % MISSIONS.length];
+        if (m.check()) {
+          state.score += m.reward;
+          audio.sfxCash();
+          showBanner('MISSION PASSED!', `+${m.reward} RESPECT`, 2.4);
+          state.missionIdx++;
+        }
+        const gZ = state.axelTrance ? squad[2].pos : ZONES[MISSIONS[state.missionIdx % MISSIONS.length].goalZone];
+        gpsBeacon.position.set(gZ.x, 7.5 + Math.sin(state.time * 4) * 1.4, gZ.z);
+        gpsBeacon.rotation.y = state.time * 2.2;
+
+        // Audio spatial context
+        audio.activeContext.zone = state.currentZone;
+        audio.activeContext.inCar = state.inCar;
+        audio.activeContext.speed = Math.abs(car.speed);
+        audio.activeContext.suicidalLive = state.suicidalLive;
+        audio.activeContext.policeChase = chasing;
+        audio.activeContext.distEagle = Math.hypot(pPos.x - 0, pPos.z - (-148));
+        audio.activeContext.distCinema = Math.hypot(pPos.x - (-74), pPos.z - (-36));
+        audio.updateContinuous(dt);
+
+        // Following Shadow Camera (texel snapped!)
+        const sx = Math.round(pPos.x * 2) * 0.5;
+        const sz = Math.round(pPos.z * 2) * 0.5;
+        sunLight.position.set(sx - 48, 62, sz - 56);
+        sunLight.target.position.set(sx, 0, sz);
+
+        // GTA Chase Camera
+        const camBack = state.inCar ? 14.5 : 11.2;
+        const camUp = state.inCar ? 6.8 : 6.4;
+        const targetCam = state.inCar
+          ? new THREE.Vector3(car.pos.x - Math.sin(car.rot) * camBack, camUp, car.pos.z - Math.cos(car.rot) * camBack)
+          : new THREE.Vector3(pPos.x, camUp, pPos.z + camBack);
+        camera.position.lerp(targetCam, Math.min(1, dt * 6.5));
+        camera.lookAt(pPos.x, state.inCar ? 1.8 : 1.6, pPos.z);
+
+        updateHud();
+        drawMinimap();
+        updateBubbles(dt);
+        drawFxOverlay(dt);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Clean QA Test Handle (never shown in UI)
+    window.__JERA_GAME__ = {
+      getState: () => ({
+        phase: state.phase,
+        mode: state.mode,
+        score: state.score,
+        beerStock: state.beerStock,
+        carBeerTrays: car.trays,
+        overloaded: car.trays >= 10,
+        beerHauledTotal: state.beerHauledTotal,
+        herbsStash: state.herbsStash,
+        vibe: Math.round(state.vibe),
+        weedHaze: Math.round(state.weedHaze),
+        wanted: state.wanted,
+        inCar: state.inCar,
+        leader: squad[state.leaderIdx].id,
+        currentZone: state.currentZone,
+        contextAction: state.contextAction,
+        suicidalLive: state.suicidalLive,
+        axelTrance: state.axelTrance,
+        nilsPos: { x: nils.pos.x, z: nils.pos.z }
+      }),
+      teleportTo: (zoneId) => {
+        const z = ZONES[zoneId];
+        if (!z) return false;
+        const p = new THREE.Vector3(z.x, 0, z.z);
+        if (state.inCar) { car.pos.copy(p); car.mesh.position.copy(p); car.speed = 0; }
+        else { squad.forEach((f, i) => { f.pos.copy(p).add(new THREE.Vector3(i * 1.1 - 1.1, 0, 0)); f.mesh.position.copy(f.pos); }); }
+        return true;
+      },
+      enterCarNear: () => {
+        car.pos.copy(getPlayerPos()).add(new THREE.Vector3(2.5, 0, 0));
+        car.mesh.position.copy(car.pos);
+        if (!state.inCar) toggleCar();
+      },
+      setBeerTrays: (n) => {
+        car.trays = Math.max(0, Math.min(20, n));
+        updateCarBeerVisuals();
+      },
+      triggerSuicidalTendencies,
+      triggerAxelCoffee,
+      triggerPoliceCheck,
+      performContextAction,
+      handleAxelTap,
+      handleDancePad,
+      spawnElephantNear: () => {
+        elephant.pos.copy(getPlayerPos()).add(new THREE.Vector3(9, 0, -6));
+        elephant.mesh.position.copy(elephant.pos);
+      }
+    };
+
+    animate();
+  </script>
+</body>
+</html>
