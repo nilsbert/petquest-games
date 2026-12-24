@@ -998,6 +998,8 @@
         <span class="goal-pill">💶 Cash Only Quest</span>
         <span class="goal-pill">😴 Wake Stoned Nils</span>
         <span class="goal-pill">👋 Slap Laughing Axel</span>
+        <span class="goal-pill">🪙 Tokens → Beer</span>
+        <span class="goal-pill">🧮 Axel Token Math</span>
       </div>
       <div class="cta-row">
         <button class="cta-btn main" id="btn-start-survival">PLAY FESTIVAL SURVIVAL 🔥</button>
@@ -1085,6 +1087,24 @@
     </div>
   </div>
 
+  <!-- Axel Single-Token Price Math Challenge Modal -->
+  <div class="modal-backdrop hidden" id="token-math-modal">
+    <div class="gta-card" style="max-width:400px; border-color:#38bdf8;">
+      <div class="vi-eyebrow" style="color:#7dd3fc; border-color:#38bdf8;">🧮 AXEL'S TOKEN CALCULATOR</div>
+      <h2 class="vi-logo" style="font-size:38px;">PRICE PER TOKEN?</h2>
+      <div style="font-size:12.5px; color:#e0f2fe; margin:4px 0 8px;" id="token-math-question">
+        We paid <strong>€37.50</strong> for <strong>10 Tokens</strong> — how much is 1 TOKEN?!
+      </div>
+      <div id="token-math-feedback" style="font-size:12px;font-weight:700;color:#ffd45a;min-height:18px;margin-bottom:8px;">PICK THE EXACT PRICE!</div>
+      <div class="dance-pads" id="token-math-pads">
+        <button class="dance-pad" data-math="0"><span class="d-ico">🪙</span><span class="d-lbl">€3.50</span></button>
+        <button class="dance-pad" data-math="1"><span class="d-ico">🪙</span><span class="d-lbl">€3.75</span></button>
+        <button class="dance-pad" data-math="2"><span class="d-ico">🪙</span><span class="d-lbl">€3.85</span></button>
+        <button class="dance-pad" data-math="3"><span class="d-ico">🪙</span><span class="d-lbl">€4.25</span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Game Over Modal -->
   <div class="modal-backdrop hidden" id="gameover-modal">
     <div class="gta-card">
@@ -1134,6 +1154,8 @@
       hawk: { id: 'hawk', label: 'HAWK STAGE', short: '⚡', color: '#fb7185', x: 68, z: -98, r: 19 },
       cinema: { id: 'cinema', label: 'FESTIVAL KINO', short: '🎬', color: '#ffd45a', x: -74, z: -36, r: 20 },
       patio: { id: 'patio', label: 'DE HAAS PATIO', short: '🍺', color: '#38bdf8', x: 44, z: -44, r: 16 },
+      tokens: { id: 'tokens', label: 'TOKEN BOOTH', short: '🪙', color: '#ffd45a', x: -24, z: -26, r: 12 },
+      stagebar: { id: 'stagebar', label: 'STAGE BEER BAR', short: '🍺', color: '#38bdf8', x: 26, z: -124, r: 13 },
       camp: { id: 'camp', label: 'CAMP · NILS', short: '⛺', color: '#ff6b6b', x: 138, z: 32, r: 13 },
       unload: { id: 'unload', label: 'BEER UNLOAD', short: '📦', color: '#ffd45a', x: 134, z: 54, r: 13 },
       frituur: { id: 'frituur', label: 'FRITUUR', short: '🍟', color: '#ff9f1c', x: 28, z: 38, r: 13 },
@@ -1992,6 +2014,42 @@
       makeGlowingSign('DE HAAS PATIO', 'BEER SPLASH ZONE', '#0f2830', '#fff', '#2ce8d8', 11, 2.4, 44, 7.1, -36.5);
     }
 
+    // Festival Token Booth ("MUNTEN / TOKENS" — Kim Cash Only!)
+    {
+      const tb = new THREE.Mesh(
+        new THREE.BoxGeometry(7.5, 4.2, 4.5),
+        new THREE.MeshStandardMaterial({ color: '#1b1628', roughness: 0.5, metalness: 0.35 })
+      );
+      tb.position.set(-24, 2.1, -31.5); tb.castShadow = true;
+      worldGroup.add(tb);
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(8.6, 0.7, 5.4),
+        new THREE.MeshStandardMaterial({ color: '#eab308', roughness: 0.35, metalness: 0.5 })
+      );
+      roof.position.set(-24, 4.5, -31.5);
+      worldGroup.add(roof);
+      addBoxCollider(-24, -31.5, 7.8, 4.8, true);
+      makeGlowingSign('MUNTEN · TOKENS', 'KIM CASH ONLY · 🪙', '#1f1606', '#ffd45a', '#eab308', 9.2, 2.2, -24, 6.2, -29.0);
+    }
+
+    // Stage Beer Bar (Trade Festival Tokens for Cold Beer right by Eagle Stage!)
+    {
+      const sb = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 4.0, 5.0),
+        new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.55 })
+      );
+      sb.position.set(34, 2.0, -124); sb.castShadow = true;
+      worldGroup.add(sb);
+      const sRoof = new THREE.Mesh(
+        new THREE.BoxGeometry(11.6, 0.7, 5.8),
+        new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.4 })
+      );
+      sRoof.position.set(34, 4.3, -124);
+      worldGroup.add(sRoof);
+      addBoxCollider(34, -124, 10.8, 5.2, true);
+      makeGlowingSign('STAGE BEER BAR', '2 TOKENS = 4 BEERS', '#082233', '#fff', '#38bdf8', 10.5, 2.2, 34, 6.0, -121.2, -Math.PI * 0.5);
+    }
+
     // Rotating Illuminated Ferris Wheel (from Video 4!)
     const ferrisWheel = new THREE.Group();
     ferrisWheel.position.set(86, 26, -158);
@@ -2651,7 +2709,10 @@
       axelLaughCd: 28,
       axelSlapCount: 0,
       axelSlapsNeeded: 3,
-      questsDone: { cash: false, nils: false, slap: false },
+      tokens: 0,
+      tokenBeersBought: 0,
+      tokenMath: null,
+      questsDone: { cash: false, nils: false, slap: false, tokenBeer: false, tokenMath: false },
       policeCooldown: 0,
       policeMini: null,
       missionIdx: 0,
@@ -2667,8 +2728,10 @@
     };
 
     const MISSIONS = [
-      { goalZone: 'supermarket', text: 'Drive to SUPERMARKT & load 10+ beer trays!', reward: 500, check: () => car.trays >= 10 },
+      { goalZone: 'supermarket', text: 'Drive to SUPERMARKT (Cash!) & load 10+ beer trays!', reward: 500, check: () => car.trays >= 10 },
       { goalZone: 'unload', text: 'Haul overloaded beer to NILS at CAMP!', reward: 500, check: () => state.beerHauledTotal >= 10 },
+      { goalZone: 'tokens', text: '🪙 Buy Festival TOKENS w/ Kim’s Cash!', reward: 500, check: () => state.tokens > 0 || state.questsDone.tokenBeer },
+      { goalZone: 'stagebar', text: '🍺 Trade 2 Tokens for Beer at STAGE BEER BAR!', reward: 500, check: () => state.questsDone.tokenBeer },
       { goalZone: 'frituur', text: '💶 CASH ONLY Quest: Pay cash at FRITUUR / shops (3×)!', reward: 500, check: () => state.questsDone.cash },
       { goalZone: 'eagle', text: 'Catch a band at EAGLE STAGE (ST 3×)!', reward: 500, check: () => state.currentZone === 'eagle' },
       { goalZone: 'camp', text: '⛺ Wake stoned NILS when Suicidal Tendencies play!', reward: 500, check: () => state.questsDone.nils },
@@ -2685,6 +2748,7 @@
     const cashModal = document.getElementById('cash-modal');
     const nilsModal = document.getElementById('nils-modal');
     const slapModal = document.getElementById('slap-modal');
+    const tokenMathModal = document.getElementById('token-math-modal');
     const gameoverModal = document.getElementById('gameover-modal');
     const bubbleLayer = document.getElementById('bubble-layer');
     document.getElementById('title-hs').textContent = `BEST RESPECT: ${state.best}`;
@@ -2759,6 +2823,35 @@
       }
       if (act === 'wakeNils') {
         openNilsWakeModal();
+        return;
+      }
+      if (act === 'buyTokens') {
+        openCashChallenge('TOKEN BOOTH', () => {
+          state.tokens += 10;
+          state.score += 200;
+          audio.sfxCash();
+          spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.4, 0)), '#ffd45a', 14, 6, 7, 1.1, 0.8);
+          addBubble('+10 MUNTEN BOUGHT IN CASH! 🪙', pPos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'kim', 2.4);
+          openTokenMathModal();
+        });
+        return;
+      }
+      if (act === 'buyTokenBeer') {
+        if (state.tokens >= 2) {
+          state.tokens -= 2;
+          state.tokenBeersBought++;
+          state.beerStock = Math.min(40, state.beerStock + 4);
+          state.vibe = Math.min(100, state.vibe + 18);
+          state.score += 220;
+          state.questsDone.tokenBeer = true;
+          audio.sfxBeerOpen();
+          spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#fff8dc', 14, 5, 6, 1.0, 0.8);
+          state.foamScreen = Math.max(state.foamScreen, 0.55);
+          showBanner('FESTIVAL BEER!! (-2 🪙)', '+4 BEERS · +220 RESPECT!', 2.2);
+          addBubble('COLD BEER FOR 2 MUNTEN! PROOST!', pPos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'florian', 2.4);
+        } else {
+          addBubble('NEED 2 TOKENS! BUY AT MUNTEN BOOTH WITH KIM’S CASH!', pPos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'kim', 2.4);
+        }
         return;
       }
       if (act === 'loadBeer') {
@@ -3210,6 +3303,53 @@
       }
     }
 
+    // --- Axel's Single-Token Price Math Challenge ---
+    const TOKEN_MATH_BANK = [
+      { total: '€37.50', count: 10, answer: '€3.75', decoys: ['€3.50', '€3.85', '€4.25'] },
+      { total: '€28.00', count: 8, answer: '€3.50', decoys: ['€3.25', '€3.75', '€4.00'] },
+      { total: '€42.00', count: 12, answer: '€3.50', decoys: ['€3.20', '€3.80', '€4.20'] },
+      { total: '€19.50', count: 5, answer: '€3.90', decoys: ['€3.50', '€3.75', '€4.10'] },
+      { total: '€34.00', count: 10, answer: '€3.40', decoys: ['€3.20', '€3.60', '€3.80'] },
+      { total: '€36.00', count: 10, answer: '€3.60', decoys: ['€3.40', '€3.80', '€3.95'] }
+    ];
+
+    function openTokenMathModal() {
+      const q = TOKEN_MATH_BANK[Math.floor(Math.random() * TOKEN_MATH_BANK.length)];
+      const opts = [q.answer, ...q.decoys].sort(() => Math.random() - 0.5);
+      state.tokenMath = { total: q.total, count: q.count, answer: q.answer, options: opts };
+      state.phase = 'tokenMath';
+      document.getElementById('token-math-question').innerHTML = `Axel: "We paid <strong>${q.total}</strong> for <strong>${q.count} Tokens</strong> — how much is 1 TOKEN?!"`;
+      document.getElementById('token-math-feedback').textContent = 'PICK THE EXACT PRICE!';
+      document.querySelectorAll('#token-math-pads .dance-pad').forEach((btn, i) => {
+        btn.querySelector('.d-lbl').textContent = opts[i];
+        btn.style.borderColor = 'rgba(255,255,255,0.28)';
+        btn.style.background = 'rgba(56,189,248,0.16)';
+      });
+      tokenMathModal.classList.remove('hidden');
+    }
+
+    function handleTokenMathOption(idx) {
+      audio.init();
+      const tm = state.tokenMath;
+      if (state.phase !== 'tokenMath' || !tm) return;
+      const picked = tm.options[idx];
+      if (picked === tm.answer) {
+        audio.sfxCash();
+        state.score += 450;
+        state.tokens += 2;
+        state.questsDone.tokenMath = true;
+        state.tokenMath = null;
+        tokenMathModal.classList.add('hidden');
+        state.phase = 'playing';
+        showBanner(`EXACTLY ${tm.answer}!!`, '+450 RESPECT · +2 BONUS TOKENS!', 2.8);
+        showSocial('@AxelCoffeeLab', `🧮 Calculated ${tm.answer}/token in 2 seconds. Basically a steal! 🪙`, 4.2);
+      } else {
+        audio.sfxDanceNote(0, false);
+        state.score = Math.max(0, state.score - 50);
+        document.getElementById('token-math-feedback').textContent = '❌ NO BRO! CHECK THE DECIMALS! (-50)';
+      }
+    }
+
     function triggerSuicidalTendencies() {
       state.suicidalLive = true;
       state.suicidalTimer = 20;
@@ -3289,6 +3429,12 @@
         handleCashPad(parseInt(btn.dataset.cash, 10));
       });
     });
+    document.querySelectorAll('#token-math-pads .dance-pad').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleTokenMathOption(parseInt(btn.dataset.math, 10));
+      });
+    });
     document.querySelectorAll('#police-modal .dance-pad').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -3332,6 +3478,10 @@
         handleCashPad(parseInt(k, 10) - 1);
         return;
       }
+      if (state.phase === 'tokenMath' && ['1', '2', '3', '4'].includes(k)) {
+        handleTokenMathOption(parseInt(k, 10) - 1);
+        return;
+      }
       if (state.phase === 'playing') {
         if (k === 'e' || k === ' ') performContextAction();
         if (k === 'f') toggleCar();
@@ -3369,7 +3519,10 @@
       state.axelLaughing = false;
       squad[2].mesh.rotation.x = 0;
       state.axelLaughCd = 28;
-      state.questsDone = { cash: false, nils: false, slap: false };
+      state.tokens = 0;
+      state.tokenBeersBought = 0;
+      state.tokenMath = null;
+      state.questsDone = { cash: false, nils: false, slap: false, tokenBeer: false, tokenMath: false };
       state.suicidalLive = false;
       state.suicidalCd = 18;
       state.missionIdx = 0;
@@ -3407,6 +3560,7 @@
       cashModal.classList.add('hidden');
       nilsModal.classList.add('hidden');
       slapModal.classList.add('hidden');
+      tokenMathModal.classList.add('hidden');
       document.getElementById('chip-st').classList.remove('show');
       document.getElementById('chip-nils').classList.remove('show');
       document.getElementById('chip-axel').classList.remove('show');
@@ -3583,7 +3737,7 @@
         beerEl.textContent = `${car.trays}/20${car.trays >= 10 ? '!' : ''}`;
         beerEl.classList.toggle('overload', car.trays >= 10);
       } else {
-        beerEl.textContent = `${state.beerStock} CAN`;
+        beerEl.textContent = `${state.beerStock}🍺 ${state.tokens}🪙`;
         beerEl.classList.remove('overload');
       }
       document.getElementById('bar-vibe').style.width = `${Math.max(0, Math.min(100, state.vibe))}%`;
@@ -3608,7 +3762,7 @@
             : m.text;
       const qEl = document.getElementById('quest-strip');
       if (qEl) {
-        qEl.textContent = `${state.questsDone.cash ? '✅' : '💶'} Cash ${Math.min(state.cashPayments, state.cashTarget)}/${state.cashTarget} · ${state.questsDone.nils ? '✅' : '⛺'} Nils · ${state.questsDone.slap ? '✅' : '👋'} Slap`;
+        qEl.textContent = `${state.questsDone.cash ? '✅' : '💶'} Cash ${Math.min(state.cashPayments, state.cashTarget)}/${state.cashTarget} · ${state.questsDone.tokenBeer ? '✅' : '🪙'} Beer · ${state.questsDone.tokenMath ? '✅' : '🧮'} Math · ${state.questsDone.nils ? '✅' : '⛺'} Nils · ${state.questsDone.slap ? '✅' : '👋'} Slap`;
       }
 
       // Context action button label
@@ -3619,6 +3773,8 @@
       if (state.contextAction === 'wakeAxel') { ico = '☕'; lbl = 'WAKE!'; hi = true; }
       else if (state.contextAction === 'slapAxel') { ico = '👋'; lbl = 'SLAP!'; hi = true; }
       else if (state.contextAction === 'wakeNils') { ico = '📣'; lbl = 'WAKE!'; hi = true; }
+      else if (state.contextAction === 'buyTokens') { ico = '🪙'; lbl = 'TOKENS'; hi = true; }
+      else if (state.contextAction === 'buyTokenBeer') { ico = '🍺'; lbl = '2🪙 BEER'; hi = true; }
       else if (state.contextAction === 'loadBeer') { ico = '📦'; lbl = 'LOAD'; hi = true; }
       else if (state.contextAction === 'unloadBeer') { ico = '🎉'; lbl = 'UNLOAD'; hi = true; }
       else if (state.contextAction === 'toastNils') { ico = '🙌'; lbl = 'NILS'; hi = true; }
@@ -3905,6 +4061,10 @@
           state.contextAction = 'slapAxel';
         } else if (state.nilsPassedOut && pPos.distanceTo(nils.pos) < 14) {
           state.contextAction = 'wakeNils';
+        } else if (nearest === 'tokens') {
+          state.contextAction = 'buyTokens';
+        } else if (nearest === 'stagebar' || nearest === 'patio') {
+          state.contextAction = 'buyTokenBeer';
         } else if (nearest === 'supermarket' && car.pos.distanceTo(new THREE.Vector3(ZONES.supermarket.x, 0, ZONES.supermarket.z)) < 16) {
           state.contextAction = 'loadBeer';
         } else if (nearest === 'unload' && car.trays > 0) {
@@ -4151,6 +4311,9 @@
         suicidalLive: state.suicidalLive,
         axelTrance: state.axelTrance,
         cashPayments: state.cashPayments,
+        tokens: state.tokens,
+        tokenBeersBought: state.tokenBeersBought,
+        tokenMath: state.tokenMath,
         nilsPassedOut: state.nilsPassedOut,
         axelLaughing: state.axelLaughing,
         questsDone: { ...state.questsDone },
@@ -4185,6 +4348,8 @@
       handleCashPad,
       handleNilsWakeTap,
       handleAxelSlapTap,
+      triggerTokenMath: openTokenMathModal,
+      handleTokenMathOption,
       handleDancePad,
       spawnElephantNear: () => {
         elephant.pos.copy(getPlayerPos()).add(new THREE.Vector3(9, 0, -6));
