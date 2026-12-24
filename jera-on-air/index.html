@@ -926,9 +926,12 @@
       <div class="mission-chip">
         <div class="mission-tag" id="mission-tag">MISSION · GPS</div>
         <div class="mission-text" id="mission-text">Drive to Supermarket &amp; overload Dutch beer!</div>
+        <div id="quest-strip" style="font-size:9px;font-weight:700;color:#2ce8d8;margin-top:3px;letter-spacing:0.03em;">💶 Cash 0/3 · ⛺ Nils · 👋 Slap</div>
       </div>
       <div class="event-chip" id="chip-st">🤘 SUICIDAL TENDENCIES 3×</div>
+      <div class="event-chip coffee" id="chip-nils">⛺ WAKE NILS! ST IS LIVE!!</div>
       <div class="event-chip coffee" id="chip-axel">☕ WAKE UP AXEL (17.0g)!</div>
+      <div class="event-chip weed" id="chip-slap">👋 SLAP AXEL! LAUGHING FIT!</div>
       <div class="event-chip weed" id="chip-elephant">🐘 WEED ELEPHANT NEARBY!</div>
     </div>
 
@@ -992,6 +995,9 @@
         <span class="goal-pill">🎬 Bud Spencer Kino</span>
         <span class="goal-pill">🐘 Weed Elephant</span>
         <span class="goal-pill">🚔 Kim Dance Escape</span>
+        <span class="goal-pill">💶 Cash Only Quest</span>
+        <span class="goal-pill">😴 Wake Stoned Nils</span>
+        <span class="goal-pill">👋 Slap Laughing Axel</span>
       </div>
       <div class="cta-row">
         <button class="cta-btn main" id="btn-start-survival">PLAY FESTIVAL SURVIVAL 🔥</button>
@@ -1031,6 +1037,51 @@
         <button class="dance-pad" data-lane="2"><span class="d-ico">🤘</span><span class="d-lbl">SHRED</span></button>
         <button class="dance-pad" data-lane="3"><span class="d-ico">💃</span><span class="d-lbl">SPIN</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- Kim Cash-Only (Money Laundry) Challenge Modal -->
+  <div class="modal-backdrop hidden" id="cash-modal">
+    <div class="gta-card" id="cash-card" style="max-width:390px; border-color:#22c55e;">
+      <div class="vi-eyebrow" style="color:#86efac; border-color:#22c55e;">💶 MONEY LAUNDRY CHALLENGE</div>
+      <h2 class="vi-logo" style="font-size:40px;">NUR BAR! CASH ONLY!</h2>
+      <div style="font-size:12px; color:#dcfce7; margin:4px 0 8px;" id="cash-sub">
+        Kim refuses cards! Tap <strong>3× CASH</strong> bills — DON'T touch the card terminal!
+      </div>
+      <div class="rhythm-bar"><div class="rhythm-fill" id="cash-fill"></div></div>
+      <div id="cash-feedback" style="font-size:12px;font-weight:700;color:#ffd45a;min-height:18px;margin-bottom:8px;">PAY AT CHECKOUT (0/3)</div>
+      <div class="dance-pads" id="cash-pads">
+        <button class="dance-pad" data-cash="0"><span class="d-ico">💶</span><span class="d-lbl">€5 BAR</span></button>
+        <button class="dance-pad" data-cash="1"><span class="d-ico">💶</span><span class="d-lbl">€10 BAR</span></button>
+        <button class="dance-pad" data-cash="2"><span class="d-ico">💶</span><span class="d-lbl">€20 BAR</span></button>
+        <button class="dance-pad" data-cash="3"><span class="d-ico">💳</span><span class="d-lbl">CARD</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wake Up Nils (Suicidal Tendencies Live!) Modal -->
+  <div class="modal-backdrop hidden" id="nils-modal">
+    <div class="gta-card" style="max-width:380px; border-color:#ff4d4d;">
+      <div class="vi-eyebrow" style="color:#ffb3b3; border-color:#ff4d4d;">⛺ NILS PASSED OUT FROM WEED</div>
+      <h2 class="vi-logo" style="font-size:40px;">WAKE UP NILS!</h2>
+      <div style="font-size:12px; color:#ffe3e3; margin:6px 0 12px;">
+        <strong>SUICIDAL TENDENCIES</strong> are playing right now, but Nils smoked way too much weed at Camp! Shake him awake!
+      </div>
+      <div class="rhythm-bar"><div class="rhythm-fill" id="nils-fill"></div></div>
+      <button class="cta-btn main" id="btn-nils-wake" style="width:100%;margin-top:8px;">📣 WAKE NILS! (0/4)</button>
+    </div>
+  </div>
+
+  <!-- Slap Laughing Axel Modal -->
+  <div class="modal-backdrop hidden" id="slap-modal">
+    <div class="gta-card" style="max-width:380px; border-color:#ffd45a;">
+      <div class="vi-eyebrow" style="color:#ffe69c; border-color:#ffd45a;">😂 TOO MUCH WEED · LAUGHING FIT</div>
+      <h2 class="vi-logo" style="font-size:40px;">SLAP AXEL!!</h2>
+      <div style="font-size:12px; color:#fff2cc; margin:6px 0 12px;">
+        Axel can't stop laughing after smoking weed! Give him a classic <strong>Bud Spencer *KLATSCH!*</strong> to snap him out of it!
+      </div>
+      <div class="rhythm-bar"><div class="rhythm-fill" id="slap-fill"></div></div>
+      <button class="cta-btn main" id="btn-axel-slap" style="width:100%;margin-top:8px;">👋 KLATSCH! SLAP AXEL! (0/3)</button>
     </div>
   </div>
 
@@ -1315,6 +1366,10 @@
         } else {
           this.tone(145, 0.16, 'sawtooth', 0.07, 92);
         }
+      }
+      sfxSlap() {
+        this.noise(0.08, 0.16, 2600);
+        this.tone(180, 0.11, 'triangle', 0.14, 52);
       }
     }
 
@@ -2575,6 +2630,7 @@
       wantedCoolTimer: 0,
       leaderIdx: 0,
       inCar: false,
+      camYaw: Math.PI,
       sprintBoost: 0,
       dashTimer: 0,
       dashCd: 0,
@@ -2586,6 +2642,16 @@
       axelTaps: 0,
       axelNeedle: 0.5,
       axelDir: 1,
+      cashPayments: 0,
+      cashTarget: 3,
+      cashChallenge: null,
+      nilsPassedOut: false,
+      nilsWakeTaps: 0,
+      axelLaughing: false,
+      axelLaughCd: 28,
+      axelSlapCount: 0,
+      axelSlapsNeeded: 3,
+      questsDone: { cash: false, nils: false, slap: false },
       policeCooldown: 0,
       policeMini: null,
       missionIdx: 0,
@@ -2603,8 +2669,9 @@
     const MISSIONS = [
       { goalZone: 'supermarket', text: 'Drive to SUPERMARKT & load 10+ beer trays!', reward: 500, check: () => car.trays >= 10 },
       { goalZone: 'unload', text: 'Haul overloaded beer to NILS at CAMP!', reward: 500, check: () => state.beerHauledTotal >= 10 },
+      { goalZone: 'frituur', text: '💶 CASH ONLY Quest: Pay cash at FRITUUR / shops (3×)!', reward: 500, check: () => state.questsDone.cash },
       { goalZone: 'eagle', text: 'Catch a band at EAGLE STAGE (ST 3×)!', reward: 500, check: () => state.currentZone === 'eagle' },
-      { goalZone: 'frituur', text: 'Eat Patat Speciaal at the FRITUUR!', reward: 500, check: () => state.currentZone === 'frituur' && state._ateFrituur },
+      { goalZone: 'camp', text: '⛺ Wake stoned NILS when Suicidal Tendencies play!', reward: 500, check: () => state.questsDone.nils },
       { goalZone: 'coffeeshop', text: 'Buy Dutch herbs at DE GROENE OLIFANT!', reward: 500, check: () => state.herbsStash >= 1 },
       { goalZone: 'cinema', text: 'Watch Bud Spencer & Terence Hill at KINO!', reward: 500, check: () => state.currentZone === 'cinema' }
     ];
@@ -2615,6 +2682,9 @@
     const titleModal = document.getElementById('title-modal');
     const axelModal = document.getElementById('axel-modal');
     const policeModal = document.getElementById('police-modal');
+    const cashModal = document.getElementById('cash-modal');
+    const nilsModal = document.getElementById('nils-modal');
+    const slapModal = document.getElementById('slap-modal');
     const gameoverModal = document.getElementById('gameover-modal');
     const bubbleLayer = document.getElementById('bubble-layer');
     document.getElementById('title-hs').textContent = `BEST RESPECT: ${state.best}`;
@@ -2683,22 +2753,37 @@
         openAxelMinigame();
         return;
       }
+      if (act === 'slapAxel') {
+        openAxelSlapModal();
+        return;
+      }
+      if (act === 'wakeNils') {
+        openNilsWakeModal();
+        return;
+      }
       if (act === 'loadBeer') {
         if (car.trays < 20) {
-          const add = squad[state.leaderIdx].id === 'kim' ? 2 : 1;
-          car.trays = Math.min(20, car.trays + add);
-          updateCarBeerVisuals();
-          const gained = addScore(40 * add);
-          audio.sfxLoadBeer();
-          spawnParticles(car.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffd45a', 6, 3, 4, 0.7, 0.7);
-          addBubble(`+${add} NL PILS! (${car.trays}/20)`, car.pos.clone().add(new THREE.Vector3(0, 3.2, 0)), 'kim', 1.6);
-          if (car.trays >= 10 && car.trays - add < 10) {
-            state.wanted = Math.max(state.wanted, 1);
-            showBanner('OVERLOADED!! 2.5× HAUL', 'CAREFUL: DUTCH POLITIE WATCHING!', 2.8);
-            showSocial('@PolitieLimburg', '👀 Spotted a hatchback sagging with 24-pack beer trays near Supermarkt...', 4.2);
-          }
-          if (gained > 0 && car.trays === 20) {
-            showBanner('MAX 20 TRAYS!!', 'HAUL IT BACK TO NILS AT CAMP!', 2.8);
+          const doLoad = () => {
+            const add = squad[state.leaderIdx].id === 'kim' ? 2 : 1;
+            car.trays = Math.min(20, car.trays + add);
+            updateCarBeerVisuals();
+            const gained = addScore(40 * add);
+            audio.sfxLoadBeer();
+            spawnParticles(car.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffd45a', 6, 3, 4, 0.7, 0.7);
+            addBubble(`+${add} NL PILS! (${car.trays}/20)`, car.pos.clone().add(new THREE.Vector3(0, 3.2, 0)), 'kim', 1.6);
+            if (car.trays >= 10 && car.trays - add < 10) {
+              state.wanted = Math.max(state.wanted, 1);
+              showBanner('OVERLOADED!! 2.5× HAUL', 'CAREFUL: DUTCH POLITIE WATCHING!', 2.8);
+              showSocial('@PolitieLimburg', '👀 Spotted a hatchback sagging with 24-pack beer trays near Supermarkt...', 4.2);
+            }
+            if (gained > 0 && car.trays === 20) {
+              showBanner('MAX 20 TRAYS!!', 'HAUL IT BACK TO NILS AT CAMP!', 2.8);
+            }
+          };
+          if (car.trays === 0 && (!state.questsDone.cash || squad[state.leaderIdx].id === 'kim')) {
+            openCashChallenge('SUPERMARKT', doLoad);
+          } else {
+            doLoad();
           }
         }
         return;
@@ -2736,26 +2821,41 @@
         return;
       }
       if (act === 'frituur') {
-        state._ateFrituur = true;
-        addScore(250);
-        state.vibe = Math.min(100, state.vibe + 35);
-        state.weedHaze = Math.max(0, state.weedHaze - 45);
-        state.sprintBoost = 8.0;
-        audio.sfxFrituur();
-        spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffbe3d', 12, 4, 6, 1.0, 0.7);
-        showBanner('PATAT SPECIAAL!', '+250 PTS · VIBE UP · HAZE CLEARED', 2.2);
-        addBubble('FRIKANDEL SPECIAAL SAVED MY LIFE', pPos.clone().add(new THREE.Vector3(0, 2.8, 0)), 'florian', 2.4);
+        const doFrituur = () => {
+          state._ateFrituur = true;
+          addScore(250);
+          state.vibe = Math.min(100, state.vibe + 35);
+          state.weedHaze = Math.max(0, state.weedHaze - 45);
+          state.sprintBoost = 8.0;
+          audio.sfxFrituur();
+          spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffbe3d', 12, 4, 6, 1.0, 0.7);
+          showBanner('PATAT SPECIAAL!', '+250 PTS · VIBE UP · HAZE CLEARED', 2.2);
+          addBubble('FRIKANDEL SPECIAAL SAVED MY LIFE', pPos.clone().add(new THREE.Vector3(0, 2.8, 0)), 'florian', 2.4);
+        };
+        if (!state.questsDone.cash || squad[state.leaderIdx].id === 'kim') {
+          openCashChallenge('FRITUUR', doFrituur);
+        } else {
+          doFrituur();
+        }
         return;
       }
       if (act === 'coffeeshop') {
-        state.herbsStash += 1;
-        addScore(350);
-        state.weedHaze = Math.min(92, state.weedHaze + 14);
-        state.wanted = Math.max(state.wanted, 1);
-        audio.sfxCash();
-        spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.4, 0)), '#6bff4e', 14, 5, 6, 1.2, 0.9);
-        showBanner('DUTCH HERBS ACQUIRED!', '+350 PTS · ELEPHANT SMELLS IT!', 2.4);
-        showSocial('@DeGroeneOlifant', '🌿 Fresh Dutch herbs left the shop. Watch out for the giant elephant!', 4.0);
+        const doCoffee = () => {
+          state.herbsStash += 1;
+          addScore(350);
+          state.weedHaze = Math.min(92, state.weedHaze + 14);
+          state.wanted = Math.max(state.wanted, 1);
+          audio.sfxCash();
+          spawnParticles(pPos.clone().add(new THREE.Vector3(0, 2.4, 0)), '#6bff4e', 14, 5, 6, 1.2, 0.9);
+          showBanner('DUTCH HERBS ACQUIRED!', '+350 PTS · ELEPHANT SMELLS IT!', 2.4);
+          showSocial('@DeGroeneOlifant', '🌿 Fresh Dutch herbs left the shop. Watch out for the giant elephant!', 4.0);
+          if (!state.axelLaughing) triggerAxelLaugh();
+        };
+        if (!state.questsDone.cash || squad[state.leaderIdx].id === 'kim') {
+          openCashChallenge('COFFEESHOP', doCoffee);
+        } else {
+          doCoffee();
+        }
         return;
       }
       // Default: Drink a beer!
@@ -2790,9 +2890,12 @@
         const exitOffset = new THREE.Vector3(-Math.cos(car.rot) * 2.8, 0, Math.sin(car.rot) * 2.8);
         squad.forEach((f, idx) => {
           f.pos.copy(car.pos).add(exitOffset).add(new THREE.Vector3(idx * 0.9 - 0.9, 0, (idx % 2) * 0.9));
+          f.rot = car.rot;
           f.mesh.visible = true;
           f.mesh.position.copy(f.pos);
+          f.mesh.rotation.y = f.rot;
         });
+        state.camYaw = car.rot;
         updateLeaderVisuals();
       } else {
         const d = squad[state.leaderIdx].pos.distanceTo(car.pos);
@@ -2963,14 +3066,161 @@
       }
     }
 
+    // --- Quest 1: Kim Cash-Only (Money Laundry) Challenge ---
+    function renderCashPads() {
+      const cc = state.cashChallenge;
+      if (!cc) return;
+      const bills = ['€5 BAR', '€10 BAR', '€20 BAR'];
+      let bIdx = 0;
+      document.querySelectorAll('#cash-pads .dance-pad').forEach((btn, i) => {
+        const isCard = (i === cc.cardSlot);
+        btn.querySelector('.d-ico').textContent = isCard ? '💳' : '💶';
+        btn.querySelector('.d-lbl').textContent = isCard ? 'CARD' : bills[bIdx++];
+        btn.style.borderColor = isCard ? '#ff3355' : '#22c55e';
+        btn.style.background = isCard ? 'rgba(255,51,85,0.22)' : 'rgba(34,197,94,0.2)';
+      });
+    }
+
+    function openCashChallenge(vendor, onSuccess = null) {
+      state.phase = 'cash';
+      state.cashChallenge = {
+        vendor,
+        taps: 0,
+        need: 3,
+        cardSlot: Math.floor(Math.random() * 4),
+        onSuccess
+      };
+      document.getElementById('cash-sub').innerHTML = `Kim at <strong>${vendor}</strong>: refuses cards! Tap <strong>3× CASH</strong> bills — AVOID the red CARD terminal!`;
+      document.getElementById('cash-feedback').textContent = `PAY IN CASH (0/3)`;
+      document.getElementById('cash-fill').style.width = '0%';
+      renderCashPads();
+      cashModal.classList.remove('hidden');
+    }
+
+    function handleCashPad(slot) {
+      audio.init();
+      const cc = state.cashChallenge;
+      if (state.phase !== 'cash' || !cc) return;
+      if (slot === cc.cardSlot) {
+        audio.sfxDanceNote(0, false);
+        state.score = Math.max(0, state.score - 50);
+        document.getElementById('cash-feedback').textContent = '❌ NO CARD!! ONLY CASH! (-50)';
+        cc.cardSlot = Math.floor(Math.random() * 4);
+        renderCashPads();
+        return;
+      }
+      audio.sfxCash();
+      cc.taps++;
+      document.getElementById('cash-fill').style.width = `${(cc.taps / cc.need) * 100}%`;
+      document.getElementById('cash-feedback').textContent = `💶 CRISP CASH!! (${cc.taps}/${cc.need})`;
+      cc.cardSlot = Math.floor(Math.random() * 4);
+      renderCashPads();
+      if (cc.taps >= cc.need) {
+        const cb = cc.onSuccess;
+        state.cashChallenge = null;
+        cashModal.classList.add('hidden');
+        state.phase = 'playing';
+        state.cashPayments++;
+        state.score += 250;
+        showSocial('@FinanzamtNL', `💶 Kim paid in crumpled €5 bills at ${cc.vendor} again… NUR BARES IST WAHRES!`, 4.2);
+        if (cb) cb();
+        if (!state.questsDone.cash && state.cashPayments >= state.cashTarget) {
+          state.questsDone.cash = true;
+          state.score += 600;
+          showBanner('MONEY LAUNDRY DONE!', '+600 RESPECT · 3/3 CASH PAYMENTS!', 3.0);
+        }
+      }
+    }
+
+    // --- Quest 2: Wake Up Stoned Nils during Suicidal Tendencies ---
+    function openNilsWakeModal() {
+      state.phase = 'nils';
+      state.nilsWakeTaps = 0;
+      document.getElementById('nils-fill').style.width = '0%';
+      document.getElementById('btn-nils-wake').textContent = '📣 WAKE NILS! (0/4)';
+      nilsModal.classList.remove('hidden');
+      audio.sfxHorn();
+    }
+
+    function handleNilsWakeTap() {
+      audio.init();
+      if (state.phase !== 'nils') return;
+      state.nilsWakeTaps++;
+      audio.sfxSlap();
+      document.getElementById('nils-fill').style.width = `${(state.nilsWakeTaps / 4) * 100}%`;
+      spawnParticles(nils.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), '#ffd45a', 8, 5, 6, 0.7, 0.7);
+      if (state.nilsWakeTaps >= 4) {
+        state.nilsPassedOut = false;
+        nils.mesh.rotation.x = 0;
+        nils.mesh.position.y = 0;
+        state.suicidalTimer += 10;
+        state.vibe = Math.min(100, state.vibe + 30);
+        state.score += 700;
+        state.questsDone.nils = true;
+        nilsModal.classList.add('hidden');
+        document.getElementById('chip-nils').classList.remove('show');
+        state.phase = 'playing';
+        showBanner('NILS IS AWAKE!!', '+700 RESPECT · ST SET EXTENDED +10s!', 3.0);
+        addBubble('OH SHIT! SUICIDAL TENDENCIES!! LET’S GO!', nils.pos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'nils', 3.0);
+        showSocial('@NilsCampBoss', '🤘 Almost slept through Suicidal Tendencies from too much weed!!', 4.2);
+      } else {
+        document.getElementById('btn-nils-wake').textContent = `📣 WAKE NILS! (${state.nilsWakeTaps}/4)`;
+      }
+    }
+
+    // --- Quest 3: Slap Laughing Axel in the Face ---
+    function triggerAxelLaugh() {
+      if (state.axelLaughing || state.phase !== 'playing') return;
+      state.axelLaughing = true;
+      state.axelLaughCd = 42;
+      document.getElementById('chip-slap').classList.add('show');
+      addBubble('BWAHAHAHA!! ICH KANN NICHT MEHR!! 😂🌿', squad[2].pos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'axel', 3.5);
+      showSocial('@AxelCoffeeLab', '😂 Axel smoked weed & got an unstoppable laughing fit. SLAP HIM!', 4.2);
+    }
+
+    function openAxelSlapModal() {
+      state.phase = 'slap';
+      state.axelSlapCount = 0;
+      document.getElementById('slap-fill').style.width = '0%';
+      document.getElementById('btn-axel-slap').textContent = `👋 KLATSCH! SLAP AXEL! (0/${state.axelSlapsNeeded})`;
+      slapModal.classList.remove('hidden');
+    }
+
+    function handleAxelSlapTap() {
+      audio.init();
+      if (state.phase !== 'slap') return;
+      state.axelSlapCount++;
+      audio.sfxSlap();
+      document.getElementById('slap-fill').style.width = `${(state.axelSlapCount / state.axelSlapsNeeded) * 100}%`;
+      spawnParticles(squad[2].pos.clone().add(new THREE.Vector3(0, 2.2, 0)), '#ffd45a', 10, 6, 6, 0.7, 0.7);
+      if (state.axelSlapCount >= state.axelSlapsNeeded) {
+        state.axelLaughing = false;
+        squad[2].mesh.rotation.x = 0;
+        state.weedHaze = Math.max(0, state.weedHaze - 25);
+        state.score += 450;
+        state.questsDone.slap = true;
+        slapModal.classList.add('hidden');
+        document.getElementById('chip-slap').classList.remove('show');
+        state.phase = 'playing';
+        showBanner('KLATSCH!! +450 PTS', 'AXEL SOBERED UP · -25% WEED HAZE!', 2.8);
+        addBubble('AU!! OKAY I’M GOOD! THANKS BRO! 😳', squad[2].pos.clone().add(new THREE.Vector3(0, 3.0, 0)), 'axel', 2.8);
+        showSocial('@AxelCoffeeLab', '👋 Got Bud-Spencer-slapped out of a 10-minute weed laugh attack!', 4.2);
+      } else {
+        document.getElementById('btn-axel-slap').textContent = `👋 KLATSCH! SLAP AXEL! (${state.axelSlapCount}/${state.axelSlapsNeeded})`;
+      }
+    }
+
     function triggerSuicidalTendencies() {
       state.suicidalLive = true;
       state.suicidalTimer = 20;
       state.suicidalCd = 38;
+      state.nilsPassedOut = true;
       document.getElementById('chip-st').classList.add('show');
-      showBanner('SUICIDAL TENDENCIES!', 'EAGLE STAGE LIVE · 3× POINTS!!', 3.2);
-      showSocial('@JeraFestLive', '🤘🔥 SUICIDAL TENDENCIES JUST HIT EAGLE STAGE!! RUN TO THE PIT!!', 4.5);
+      document.getElementById('chip-nils').classList.add('show');
+      showBanner('SUICIDAL TENDENCIES!', 'EAGLE STAGE 3× · WAKE NILS AT CAMP!!', 3.4);
+      showSocial('@JeraFestLive', '🤘🔥 SUICIDAL TENDENCIES ARE LIVE! Oh no — Nils passed out at Camp from weed!', 4.5);
       addBubble('YOU CAN’T BRING ME DOWN!!', new THREE.Vector3(0, 11, -148), 'florian', 3.2);
+      addBubble('Zzz... too much weed... 🌿', nils.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), 'nils', 3.6);
     }
 
     function triggerGameOver(title, quote) {
@@ -3031,7 +3281,15 @@
     document.getElementById('btn-dash').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDash(); });
     document.getElementById('btn-swap').addEventListener('pointerdown', (e) => { e.preventDefault(); swapLeader(); });
     document.getElementById('btn-axel-tap').addEventListener('pointerdown', (e) => { e.preventDefault(); handleAxelTap(); });
-    document.querySelectorAll('.dance-pad').forEach((btn) => {
+    document.getElementById('btn-nils-wake').addEventListener('pointerdown', (e) => { e.preventDefault(); handleNilsWakeTap(); });
+    document.getElementById('btn-axel-slap').addEventListener('pointerdown', (e) => { e.preventDefault(); handleAxelSlapTap(); });
+    document.querySelectorAll('#cash-pads .dance-pad').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        handleCashPad(parseInt(btn.dataset.cash, 10));
+      });
+    });
+    document.querySelectorAll('#police-modal .dance-pad').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         handleDancePad(parseInt(btn.dataset.lane, 10));
@@ -3060,6 +3318,18 @@
       }
       if (state.phase === 'axel' && (k === ' ' || k === 'e' || k === 'enter')) {
         handleAxelTap();
+        return;
+      }
+      if (state.phase === 'nils' && (k === ' ' || k === 'e' || k === 'enter')) {
+        handleNilsWakeTap();
+        return;
+      }
+      if (state.phase === 'slap' && (k === ' ' || k === 'e' || k === 'enter')) {
+        handleAxelSlapTap();
+        return;
+      }
+      if (state.phase === 'cash' && ['1', '2', '3', '4'].includes(k)) {
+        handleCashPad(parseInt(k, 10) - 1);
         return;
       }
       if (state.phase === 'playing') {
@@ -3091,6 +3361,15 @@
       state.leaderIdx = 0;
       state.axelTrance = false;
       state.axelNextTimer = 42;
+      state.cashPayments = 0;
+      state.cashChallenge = null;
+      state.nilsPassedOut = false;
+      nils.mesh.rotation.x = 0;
+      nils.mesh.position.y = 0;
+      state.axelLaughing = false;
+      squad[2].mesh.rotation.x = 0;
+      state.axelLaughCd = 28;
+      state.questsDone = { cash: false, nils: false, slap: false };
       state.suicidalLive = false;
       state.suicidalCd = 18;
       state.missionIdx = 0;
@@ -3104,16 +3383,34 @@
       car.mesh.rotation.y = car.rot;
       squad.forEach((f, i) => {
         f.pos.set(122 + (i - 1) * 2.2, 0, 26 + (i % 2) * 1.5);
+        f.rot = Math.PI;
         f.mesh.visible = true;
         f.mesh.position.copy(f.pos);
+        f.mesh.rotation.y = f.rot;
       });
+      state.camYaw = squad[0].rot;
+      camera.position.set(
+        squad[0].pos.x - Math.sin(state.camYaw) * 9.4,
+        4.8,
+        squad[0].pos.z - Math.cos(state.camYaw) * 9.4
+      );
+      camera.lookAt(
+        squad[0].pos.x + Math.sin(state.camYaw) * 3.5,
+        2.1,
+        squad[0].pos.z + Math.cos(state.camYaw) * 3.5
+      );
       elephant.pos.set(-42, 0, -68);
       titleModal.classList.add('hidden');
       gameoverModal.classList.add('hidden');
       axelModal.classList.add('hidden');
       policeModal.classList.add('hidden');
+      cashModal.classList.add('hidden');
+      nilsModal.classList.add('hidden');
+      slapModal.classList.add('hidden');
       document.getElementById('chip-st').classList.remove('show');
+      document.getElementById('chip-nils').classList.remove('show');
       document.getElementById('chip-axel').classList.remove('show');
+      document.getElementById('chip-slap').classList.remove('show');
       document.getElementById('chip-elephant').classList.remove('show');
       hud.classList.add('active');
       controls.classList.add('active');
@@ -3130,6 +3427,12 @@
     // =========================================================================
     // 12. COLLISION, MINIMAP, FX OVERLAY & MAIN LOOP
     // =========================================================================
+    function lerpAngle(a, b, t) {
+      let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (diff < -Math.PI) diff += Math.PI * 2;
+      return a + diff * t;
+    }
+
     function resolveWorldBoundsAndColliders(pos, radius, isCar) {
       pos.x = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, pos.x));
       pos.z = Math.max(-WORLD_HALF, Math.min(WORLD_HALF, pos.z));
@@ -3296,9 +3599,17 @@
       document.getElementById('minimap-zone').textContent = zInfo ? zInfo.label : 'YSSELSTEYN';
 
       const m = MISSIONS[state.missionIdx % MISSIONS.length];
-      document.getElementById('mission-text').textContent = state.axelTrance
-        ? '☕ Rush to AXEL & tap WAKE (17.0g coffee)!'
-        : m.text;
+      document.getElementById('mission-text').textContent = state.nilsPassedOut
+        ? '⛺ WAKE NILS at Camp! Suicidal Tendencies are LIVE!'
+        : state.axelLaughing
+          ? '👋 SLAP AXEL! Unstoppable weed laughing fit!'
+          : state.axelTrance
+            ? '☕ Rush to AXEL & tap WAKE (17.0g coffee)!'
+            : m.text;
+      const qEl = document.getElementById('quest-strip');
+      if (qEl) {
+        qEl.textContent = `${state.questsDone.cash ? '✅' : '💶'} Cash ${Math.min(state.cashPayments, state.cashTarget)}/${state.cashTarget} · ${state.questsDone.nils ? '✅' : '⛺'} Nils · ${state.questsDone.slap ? '✅' : '👋'} Slap`;
+      }
 
       // Context action button label
       const btnA = document.getElementById('btn-action');
@@ -3306,6 +3617,8 @@
       const actLbl = document.getElementById('act-lbl');
       let ico = '🍺', lbl = 'DRINK', hi = false;
       if (state.contextAction === 'wakeAxel') { ico = '☕'; lbl = 'WAKE!'; hi = true; }
+      else if (state.contextAction === 'slapAxel') { ico = '👋'; lbl = 'SLAP!'; hi = true; }
+      else if (state.contextAction === 'wakeNils') { ico = '📣'; lbl = 'WAKE!'; hi = true; }
       else if (state.contextAction === 'loadBeer') { ico = '📦'; lbl = 'LOAD'; hi = true; }
       else if (state.contextAction === 'unloadBeer') { ico = '🎉'; lbl = 'UNLOAD'; hi = true; }
       else if (state.contextAction === 'toastNils') { ico = '🙌'; lbl = 'NILS'; hi = true; }
@@ -3392,14 +3705,26 @@
         }
       });
 
-      // Nils permanently dancing at Camping Ground!
+      // Nils at Camping Ground (dancing OR passed out from weed during Suicidal Tendencies!)
       {
         const nu = nils.mesh.userData;
-        nils.mesh.rotation.y = Math.sin(state.time * 1.4) * 0.9;
-        nu.armL.rotation.x = -0.7 - Math.abs(Math.sin(state.time * 6)) * 1.2;
-        nu.armR.rotation.x = -1.1 - Math.abs(Math.cos(state.time * 6)) * 1.0;
-        nu.legL.rotation.x = Math.sin(state.time * 6) * 0.35;
-        nu.legR.rotation.x = -Math.sin(state.time * 6) * 0.35;
+        if (state.nilsPassedOut) {
+          nils.mesh.rotation.x = -Math.PI * 0.5;
+          nils.mesh.position.y = 0.42;
+          nu.armL.rotation.x = 0.2;
+          nu.armR.rotation.x = -0.2;
+          if (Math.random() < dt * 0.7) {
+            spawnParticles(nils.pos.clone().add(new THREE.Vector3(0, 1.0, 0)), '#6bff4e', 2, 2.5, 2.0, 1.3, 1.4);
+          }
+        } else {
+          nils.mesh.rotation.x = 0;
+          nils.mesh.position.y = 0;
+          nils.mesh.rotation.y = Math.sin(state.time * 1.4) * 0.9;
+          nu.armL.rotation.x = -0.7 - Math.abs(Math.sin(state.time * 6)) * 1.2;
+          nu.armR.rotation.x = -1.1 - Math.abs(Math.cos(state.time * 6)) * 1.0;
+          nu.legL.rotation.x = Math.sin(state.time * 6) * 0.35;
+          nu.legR.rotation.x = -Math.sin(state.time * 6) * 0.35;
+        }
       }
 
       // Update animated Eagle Stage & Bud Spencer Cinema canvases (~15 Hz)
@@ -3518,21 +3843,33 @@
           if (state.dashTimer > 0) speed *= 1.9;
           if (state.girlSlowed && state.dashTimer <= 0) speed *= 0.55;
           if (state.weedHaze > 65) speed *= 0.72;
-          if (mLen > 0.08) {
-            // Slight weed sway at high haze!
-            const sway = state.weedHaze > 45 ? Math.sin(state.time * 4) * 0.25 : 0;
-            ldr.pos.x += (mx + sway * 0.4) * speed * dt;
-            ldr.pos.z += my * speed * dt;
-            ldr.rot = Math.atan2(mx, my);
+          // Behind-the-person GTA on-foot steering
+          let fwdInput = Math.abs(my) > 0.08 ? -my : 0;
+          if (Math.abs(mx) > 0.08) {
+            ldr.rot -= mx * 2.75 * dt;
+            if (Math.abs(mx) > 0.25 && Math.abs(my) < 0.2) fwdInput = 0.45;
+          }
+          if (state.weedHaze > 45 && Math.abs(fwdInput) > 0.08) {
+            ldr.rot += Math.sin(state.time * 4) * 0.35 * dt;
+          }
+          const isMoving = Math.abs(fwdInput) > 0.08 || Math.abs(mx) > 0.15;
+          if (Math.abs(fwdInput) > 0.05) {
+            ldr.pos.x += Math.sin(ldr.rot) * fwdInput * speed * dt;
+            ldr.pos.z += Math.cos(ldr.rot) * fwdInput * speed * dt;
             resolveWorldBoundsAndColliders(ldr.pos, 0.9, false);
           }
-          // Update squad followers in tight buddy formation (unless Axel is frozen in 17g coffee trance!)
+          // Update squad followers on left/right flanks behind leader so camera view stays clear
+          const rightX = -Math.cos(ldr.rot);
+          const rightZ = Math.sin(ldr.rot);
+          let flankIdx = 0;
           squad.forEach((f, i) => {
             if (i !== state.leaderIdx && !(f.id === 'axel' && state.axelTrance)) {
+              const side = flankIdx === 0 ? -1.8 : 1.8;
+              flankIdx++;
               const target = new THREE.Vector3(
-                ldr.pos.x - Math.sin(ldr.rot) * (2.1 + i * 0.8) + (i === 1 ? -1.4 : 1.4),
+                ldr.pos.x - Math.sin(ldr.rot) * 1.8 + rightX * side,
                 0,
-                ldr.pos.z - Math.cos(ldr.rot) * (2.1 + i * 0.8)
+                ldr.pos.z - Math.cos(ldr.rot) * 1.8 + rightZ * side
               );
               f.pos.lerp(target, Math.min(1, dt * 5.2));
               const ddx = ldr.pos.x - f.pos.x, ddz = ldr.pos.z - f.pos.z;
@@ -3540,8 +3877,9 @@
             }
             f.mesh.position.copy(f.pos);
             f.mesh.rotation.y = f.rot;
+            f.mesh.rotation.x = (f.id === 'axel' && state.axelLaughing) ? (0.35 + Math.sin(state.time * 22) * 0.18) : 0;
             const u = f.mesh.userData;
-            const moving = mLen > 0.12 && !(f.id === 'axel' && state.axelTrance);
+            const moving = isMoving && !(f.id === 'axel' && state.axelTrance);
             const tWalk = state.time * 11 + i * 1.3;
             u.legL.rotation.x = moving ? Math.sin(tWalk) * 0.5 : 0;
             u.legR.rotation.x = moving ? -Math.sin(tWalk) * 0.5 : 0;
@@ -3563,6 +3901,10 @@
         state.contextAction = null;
         if (state.axelTrance && pPos.distanceTo(squad[2].pos) < 6.5) {
           state.contextAction = 'wakeAxel';
+        } else if (state.axelLaughing && pPos.distanceTo(squad[2].pos) < 6.5) {
+          state.contextAction = 'slapAxel';
+        } else if (state.nilsPassedOut && pPos.distanceTo(nils.pos) < 14) {
+          state.contextAction = 'wakeNils';
         } else if (nearest === 'supermarket' && car.pos.distanceTo(new THREE.Vector3(ZONES.supermarket.x, 0, ZONES.supermarket.z)) < 16) {
           state.contextAction = 'loadBeer';
         } else if (nearest === 'unload' && car.trays > 0) {
@@ -3612,10 +3954,14 @@
           if (state.suicidalCd <= 0) triggerSuicidalTendencies();
         }
 
-        // Axel 17.0g Coffee Trance Timer
+        // Axel 17.0g Coffee Trance Timer & Weed Laughing Fit Timer
         if (!state.axelTrance && !state.inCar) {
           state.axelNextTimer -= dt;
           if (state.axelNextTimer <= 0) triggerAxelCoffee();
+        }
+        if (!state.axelLaughing && state.weedHaze >= 30 && !state.inCar) {
+          state.axelLaughCd -= dt;
+          if (state.axelLaughCd <= 0) triggerAxelLaugh();
         }
 
         // Giant Weed Elephant AI
@@ -3747,14 +4093,23 @@
         sunLight.position.set(sx - 48, 62, sz - 56);
         sunLight.target.position.set(sx, 0, sz);
 
-        // GTA Chase Camera
-        const camBack = state.inCar ? 14.5 : 11.2;
-        const camUp = state.inCar ? 6.8 : 6.4;
-        const targetCam = state.inCar
-          ? new THREE.Vector3(car.pos.x - Math.sin(car.rot) * camBack, camUp, car.pos.z - Math.cos(car.rot) * camBack)
-          : new THREE.Vector3(pPos.x, camUp, pPos.z + camBack);
-        camera.position.lerp(targetCam, Math.min(1, dt * 6.5));
-        camera.lookAt(pPos.x, state.inCar ? 1.8 : 1.6, pPos.z);
+        // GTA Chase Camera (always behind the active character or car)
+        const targetYaw = state.inCar ? car.rot : squad[state.leaderIdx].rot;
+        state.camYaw = lerpAngle(state.camYaw, targetYaw, Math.min(1, dt * (state.inCar ? 6.5 : 8.5)));
+        const camBack = state.inCar ? 14.5 : 9.4;
+        const camUp = state.inCar ? 6.8 : 4.8;
+        const lookAhead = state.inCar ? 2.5 : 3.5;
+        const targetCam = new THREE.Vector3(
+          pPos.x - Math.sin(state.camYaw) * camBack,
+          camUp,
+          pPos.z - Math.cos(state.camYaw) * camBack
+        );
+        camera.position.lerp(targetCam, Math.min(1, dt * 8.0));
+        camera.lookAt(
+          pPos.x + Math.sin(state.camYaw) * lookAhead,
+          state.inCar ? 1.8 : 2.1,
+          pPos.z + Math.cos(state.camYaw) * lookAhead
+        );
 
         updateHud();
         drawMinimap();
@@ -3787,10 +4142,18 @@
         wanted: state.wanted,
         inCar: state.inCar,
         leader: squad[state.leaderIdx].id,
+        leaderRot: squad[state.leaderIdx].rot,
+        camYaw: state.camYaw,
+        camPos: { x: Number(camera.position.x.toFixed(2)), y: Number(camera.position.y.toFixed(2)), z: Number(camera.position.z.toFixed(2)) },
+        leaderPos: { x: Number(squad[state.leaderIdx].pos.x.toFixed(2)), z: Number(squad[state.leaderIdx].pos.z.toFixed(2)) },
         currentZone: state.currentZone,
         contextAction: state.contextAction,
         suicidalLive: state.suicidalLive,
         axelTrance: state.axelTrance,
+        cashPayments: state.cashPayments,
+        nilsPassedOut: state.nilsPassedOut,
+        axelLaughing: state.axelLaughing,
+        questsDone: { ...state.questsDone },
         nilsPos: { x: nils.pos.x, z: nils.pos.z }
       }),
       teleportTo: (zoneId) => {
@@ -3812,9 +4175,16 @@
       },
       triggerSuicidalTendencies,
       triggerAxelCoffee,
+      triggerAxelLaugh,
+      triggerCashChallenge: (vendor = 'FRITUUR') => openCashChallenge(vendor, null),
+      openNilsWakeModal,
+      openAxelSlapModal,
       triggerPoliceCheck,
       performContextAction,
       handleAxelTap,
+      handleCashPad,
+      handleNilsWakeTap,
+      handleAxelSlapTap,
       handleDancePad,
       spawnElephantNear: () => {
         elephant.pos.copy(getPlayerPos()).add(new THREE.Vector3(9, 0, -6));
