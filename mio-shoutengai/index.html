@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚾</text></svg>" />
+  <title>ミオくんの しょうてんがい大作戦！〜がまんブレイカー〜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Yusei+Magic&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #ffd43b;
+      --gold-dark: #d97706;
+      --red: #ff3355;
+      --blue: #1e88ff;
+      --cyan: #22d3ee;
+      --mint: #22c55e;
+      --pink: #ff5ca8;
+      --ink: #111827;
+      --cream: #fffdf5;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #1a2c5b;
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+      color: var(--ink);
+      touch-action: none;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Manga Speedlines Overlay */
+    #speedlines {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255, 255, 255, 0.35) 0deg 2deg,
+        transparent 2deg 9deg
+      );
+      mask-image: radial-gradient(circle at center, transparent 34%, black 75%);
+      -webkit-mask-image: radial-gradient(circle at center, transparent 34%, black 75%);
+    }
+    #speedlines.active {
+      opacity: 1;
+      animation: spinLines 0.25s linear infinite;
+    }
+    @keyframes spinLines {
+      0% { transform: scale(1.02) rotate(0deg); }
+      100% { transform: scale(1.06) rotate(7deg); }
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      top: calc(8px + var(--safe-top));
+      left: calc(8px + var(--safe-left));
+      right: calc(8px + var(--safe-right));
+      z-index: 10;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 16px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .pill.star-pill {
+      background: #fff7c2;
+    }
+
+    .pill.card-pill {
+      background: linear-gradient(135deg, #ffe4f3, #e0f2fe);
+    }
+
+    #sound-btn {
+      pointer-events: auto;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    #sound-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* Gaman Meter */
+    .gaman-bar-wrap {
+      flex: 1;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      border-radius: 16px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 280px;
+    }
+
+    .gaman-label {
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      color: #b91c1c;
+    }
+
+    .gaman-track {
+      flex: 1;
+      height: 14px;
+      background: #e5e7eb;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #gaman-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #f97316, #ef4444);
+      transition: width 0.15s ease;
+    }
+
+    #gaman-fill.full {
+      background: linear-gradient(90deg, #ff3355, #ffd43b, #22c55e, #22d3ee, #a855f7);
+      animation: pulseBar 0.4s infinite alternate;
+    }
+
+    @keyframes pulseBar {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.3); }
+    }
+
+    /* Objective Banner */
+    #mission-banner {
+      align-self: center;
+      background: rgba(17, 24, 39, 0.88);
+      color: #fff;
+      border: 2.5px solid var(--gold);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      max-width: 94vw;
+    }
+
+    /* Active Buffs */
+    #buff-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .buff-chip {
+      background: #fef08a;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Manga Speech Toast */
+    #dialogue-box {
+      position: fixed;
+      top: calc(104px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      width: min(92vw, 380px);
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      border-radius: 20px;
+      padding: 10px 14px;
+    }
+    #dialogue-box.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .dlg-speaker {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      margin-bottom: 4px;
+    }
+    .dlg-text {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    /* Floating Manga SFX Pop */
+    #sfx-pop {
+      position: fixed;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.4) rotate(-6deg);
+      z-index: 18;
+      pointer-events: none;
+      opacity: 0;
+      font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+      font-size: clamp(32px, 9vw, 60px);
+      font-weight: 900;
+      color: var(--gold);
+      -webkit-text-stroke: 3px var(--ink);
+      text-shadow: 5px 5px 0 var(--ink);
+      text-align: center;
+      white-space: nowrap;
+    }
+    #sfx-pop.pop {
+      animation: sfxAnim 1.15s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+    @keyframes sfxAnim {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-12deg); }
+      20% { opacity: 1; transform: translate(-50%, -55%) scale(1.12) rotate(4deg); }
+      75% { opacity: 1; transform: translate(-50%, -62%) scale(1.0) rotate(-2deg); }
+      100% { opacity: 0; transform: translate(-50%, -78%) scale(1.2) rotate(0deg); }
+    }
+
+    /* Touch Controls */
+    #touch-controls {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+    }
+
+    #joy-zone {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 52vw;
+      height: 46vh;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #joy-base {
+      position: fixed;
+      left: calc(22px + var(--safe-left));
+      bottom: calc(26px + var(--safe-bottom));
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #joy-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #ffd43b);
+      border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      transform: translate(0px, 0px);
+    }
+
+    .action-cluster {
+      position: fixed;
+      right: calc(14px + var(--safe-right));
+      bottom: calc(22px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .touch-btn {
+      pointer-events: auto;
+      font-family: inherit;
+      font-weight: 900;
+      color: var(--ink);
+      border: 3.5px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+    .touch-btn:active {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    #btn-jump {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+      font-size: 13px;
+    }
+
+    #btn-action {
+      width: 88px;
+      height: 88px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      font-size: 15px;
+    }
+    #btn-action.highlight {
+      background: linear-gradient(180deg, #ff7eb3, #ff3355);
+      color: #fff;
+      animation: btnBounce 0.55s infinite alternate;
+    }
+    @keyframes btnBounce {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    #btn-gaman {
+      display: none;
+      padding: 10px 18px;
+      background: linear-gradient(90deg, #ff3355, #ffd43b, #22c55e, #22d3ee);
+      color: #fff;
+      text-shadow: 0 2px 0 var(--ink);
+      font-size: 15px;
+      animation: btnBounce 0.4s infinite alternate;
+    }
+    #btn-gaman.ready {
+      display: flex;
+    }
+
+    /* Baseball Timing HUD */
+    #baseball-hud {
+      position: fixed;
+      left: 50%;
+      bottom: calc(130px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 16;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 360px);
+    }
+    #baseball-hud.show {
+      display: flex;
+    }
+
+    .pitch-title {
+      background: var(--red);
+      color: #fff;
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 14px;
+      padding: 5px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .timing-bar {
+      width: 100%;
+      height: 26px;
+      background: #1f2937;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    #timing-sweet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #22c55e, #fde047, #22c55e);
+      border-left: 2px solid #fff;
+      border-right: 2px solid #fff;
+    }
+    #timing-cursor {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 12px;
+      background: #ff3355;
+      border: 2px solid #fff;
+      border-radius: 6px;
+      left: 0%;
+      transform: translateX(-50%);
+    }
+
+    #btn-swing {
+      position: fixed;
+      left: 50%;
+      bottom: calc(26px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 17;
+      display: none;
+      width: min(76vw, 260px);
+      height: 76px;
+      background: linear-gradient(180deg, #ff5c7c, #e11d48);
+      color: #fff;
+      font-size: 24px;
+      letter-spacing: 2px;
+    }
+    #btn-swing.show {
+      display: flex;
+    }
+
+    /* Switch Mini-Game Overlay */
+    #switch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(10, 18, 40, 0.72);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    #switch-overlay.show {
+      display: flex;
+    }
+
+    .switch-console {
+      display: flex;
+      align-items: stretch;
+      width: min(92vw, 360px);
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 10px 0 var(--ink);
+      background: #111827;
+    }
+    .joycon-l {
+      width: 48px;
+      background: #00c3e3;
+      border-right: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .joycon-r {
+      width: 48px;
+      background: #ff4554;
+      border-left: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .switch-screen {
+      flex: 1;
+      padding: 16px 10px;
+      color: #fff;
+      background: linear-gradient(180deg, #0ea5e9, #15803d);
+    }
+    .switch-screen h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      text-shadow: 0 2px 0 #000;
+    }
+    .switch-meter {
+      width: 100%;
+      height: 18px;
+      background: #111827;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    #switch-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fde047, #ff3355);
+      transition: width 0.08s ease;
+    }
+    #btn-switch-mash {
+      margin-top: 16px;
+      padding: 16px 34px;
+      font-size: 22px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+    }
+
+    /* Pokemon Card Pack Rip Overlay */
+    #pack-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 28;
+      background: radial-gradient(circle at center, rgba(30, 58, 138, 0.92), rgba(9, 13, 28, 0.95));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: #fff;
+    }
+    #pack-overlay.show {
+      display: flex;
+    }
+
+    #pack-closed {
+      width: 210px;
+      height: 300px;
+      border-radius: 18px;
+      border: 4px solid var(--ink);
+      background: linear-gradient(135deg, #ef4444 0%, #f59e0b 45%, #3b82f6 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 14px;
+      cursor: pointer;
+      animation: packWiggle 1s ease-in-out infinite;
+    }
+    @keyframes packWiggle {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.04); }
+    }
+    .pack-ball {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #ef4444 0 46%, #111827 46% 54%, #ffffff 54% 100%);
+      position: relative;
+    }
+    .pack-ball::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      border: 4px solid var(--ink);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    #card-revealed {
+      display: none;
+      width: 236px;
+      min-height: 326px;
+      border-radius: 18px;
+      border: 5px solid #fde047;
+      padding: 14px;
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 36px rgba(253, 224, 71, 0.85), 0 12px 24px rgba(0, 0, 0, 0.6);
+      animation: cardShinePop 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    #card-revealed::before {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, 0.72) 50%, transparent 65%);
+      animation: holoSweep 2.1s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes holoSweep {
+      0% { transform: translateX(-60%) rotate(15deg); }
+      100% { transform: translateX(60%) rotate(15deg); }
+    }
+    @keyframes cardShinePop {
+      0% { transform: scale(0.3) rotateY(160deg); opacity: 0; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .card-rarity {
+      background: linear-gradient(90deg, #ff3355, #f59e0b, #22c55e, #3b82f6);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 2px solid var(--ink);
+    }
+    .card-art {
+      margin: 10px 0;
+      height: 132px;
+      border-radius: 12px;
+      border: 3px solid var(--ink);
+      background: radial-gradient(circle at center, #fff7c2, #fda4af 55%, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.8);
+    }
+    .card-skill {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      line-height: 1.35;
+    }
+
+    /* Fullscreen Title & Victory Modals */
+    .screen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      background: radial-gradient(circle at top, rgba(30, 136, 255, 0.88), rgba(15, 23, 42, 0.94));
+      text-align: center;
+    }
+    .screen-modal.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: min(94vw, 420px);
+      background: var(--cream);
+      border: 4px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink);
+      border-radius: 26px;
+      padding: 20px 18px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .game-title {
+      font-family: 'Yusei Magic', 'M PLUS Rounded 1c', sans-serif;
+      font-size: clamp(24px, 7vw, 34px);
+      line-height: 1.2;
+      margin: 0 0 8px;
+      color: #1d4ed8;
+      text-shadow: 2px 2px 0 var(--gold);
+    }
+
+    .story-box {
+      background: #fef9c3;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.48;
+      text-align: left;
+      margin: 10px 0 14px;
+    }
+
+    .icon-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .icon-item {
+      background: #eff6ff;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .big-cta {
+      width: 100%;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(180deg, #ff5c7c, #e11d48);
+      border: 4px solid var(--ink);
+      box-shadow: 0 6px 0 var(--ink);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .big-cta:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .ending-quotes {
+      background: #f0fdf4;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin: 10px 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .stat-box {
+      background: #fff7c2;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .stat-num {
+      font-size: 18px;
+      color: #dc2626;
+      margin-top: 2px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="speedlines"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-row">
+      <div class="pill star-pill">⭐ <span id="star-count">0</span> / 4</div>
+      <div class="pill card-pill">✨ ポケカ <span id="card-count">0</span></div>
+      <div class="pill">🐟 <span id="taiyaki-count">0</span></div>
+      <button id="sound-btn" type="button">🔊 おとON</button>
+    </div>
+    <div class="hud-row">
+      <div class="gaman-bar-wrap">
+        <span class="gaman-label">💢 がまん</span>
+        <div class="gaman-track"><div id="gaman-fill"></div></div>
+      </div>
+      <div class="pill" id="phase-pill">🏮 しょうてんがい</div>
+    </div>
+    <div id="mission-banner">商店街のお店をまわって⭐を4つ集めよう！</div>
+    <div id="buff-row"></div>
+  </div>
+
+  <!-- Manga Dialogue Toast -->
+  <div id="dialogue-box">
+    <div class="dlg-speaker" id="dlg-speaker">たいやき おばちゃん</div>
+    <div class="dlg-text" id="dlg-text">あらミオくん！大好きなたいやき、タダだよ〜！</div>
+  </div>
+
+  <!-- Big Manga SFX Pop -->
+  <div id="sfx-pop">カキーーン！！</div>
+
+  <!-- Mobile Touch Controls -->
+  <div id="touch-controls">
+    <div id="joy-zone"></div>
+    <div id="joy-base"><div id="joy-knob"></div></div>
+    <div class="action-cluster">
+      <button id="btn-gaman" class="touch-btn" type="button">💥 がまん爆発！</button>
+      <div class="action-row">
+        <button id="btn-jump" class="touch-btn" type="button">⬆️<br>ジャンプ</button>
+        <button id="btn-action" class="touch-btn" type="button">💬<br>はなす</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baseball Showdown Timing HUD -->
+  <div id="baseball-hud">
+    <div class="pitch-title" id="pitch-title">第1球！パパの「がまん剛速球」！</div>
+    <div class="timing-bar">
+      <div id="timing-sweet"></div>
+      <div id="timing-cursor"></div>
+    </div>
+  </div>
+  <button id="btn-swing" class="touch-btn" type="button">⚾ 打つ！！</button>
+
+  <!-- Secret Switch Baseball Mini-Game Overlay -->
+  <div id="switch-overlay">
+    <div class="switch-console">
+      <div class="joycon-l">🕹️</div>
+      <div class="switch-screen">
+        <h3>⚾ スイッチ野球ゲーム！</h3>
+        <div style="font-size:12px;font-weight:800;">ママに見つかる前に連打でホームラン！</div>
+        <div class="switch-meter"><div id="switch-fill"></div></div>
+        <div id="switch-status" style="font-size:12px;font-weight:900;color:#fde047;">ピコーン！ママが気づいた！？</div>
+      </div>
+      <div class="joycon-r">🔴</div>
+    </div>
+    <button id="btn-switch-mash" class="touch-btn" type="button">⚾ 連打！！</button>
+  </div>
+
+  <!-- Pokemon Center Pack Opening Overlay -->
+  <div id="pack-overlay">
+    <div style="font-size:16px;font-weight:900;margin-bottom:12px;color:#fde047;" id="pack-prompt">
+      ✨ ポケモンセンターのおまけパック！<br>タップでビリッと開封しよう！
+    </div>
+    <div id="pack-closed">
+      <div style="font-weight:900;font-size:16px;background:#fff;color:#111827;padding:3px 10px;border-radius:999px;border:2px solid #111827;">ポケカ特別パック</div>
+      <div class="pack-ball"></div>
+      <div style="font-weight:900;font-size:14px;text-shadow:0 2px 0 #111827;">👆 タップで開封！</div>
+    </div>
+    <div id="card-revealed">
+      <div class="card-header">
+        <span id="card-name">ミオEX</span>
+        <span class="card-rarity" id="card-rarity">SAR キラ</span>
+      </div>
+      <div class="card-art" id="card-emoji">⚡⚾</div>
+      <div class="card-skill" id="card-desc">
+        <strong>わざ：わくわくホームラン</strong><br>
+        まぶしすぎてママとパパが6秒ストップ！バットもレインボー強化！
+      </div>
+    </div>
+    <button id="btn-pack-close" class="touch-btn" type="button" style="display:none;margin-top:16px;padding:12px 28px;background:#fde047;font-size:16px;">やったー！商店街にもどる！</button>
+  </div>
+
+  <!-- Start Title Screen -->
+  <div id="title-screen" class="screen-modal">
+    <div class="modal-card">
+      <div class="title-badge">🏮 東京・商店街 3D アクション ⚾</div>
+      <h1 class="game-title">ミオくんの<br>しょうてんがい大作戦！<br><span style="font-size:0.65em;color:#e11d48;">〜がまんブレイカー〜</span></h1>
+      <div class="story-box">
+        10さいの元気な男の子<strong>ミオくん</strong>は、商店街みんなの人気者！<br>
+        ママ（ユウカ）とパパ（ヒロ）の<strong>「がまんしなさい！」</strong>をかわしながら、大好物の<strong>たいやき</strong>・<strong>マンガ</strong>・<strong>ポケカ</strong>・<strong>スイッチ野球</strong>を楽しんで、<strong>「オール・ドリームズ」</strong>の試合でどでかホームランを打とう！
+      </div>
+      <div class="icon-list">
+        <div class="icon-item">🐟 <strong>たいやき屋</strong><br>大好物タダ！超スピードUP</div>
+        <div class="icon-item">📚 <strong>まんが本屋</strong><br>タダ読みで宿題バリア！</div>
+        <div class="icon-item">✨ <strong>ポケセン出張所</strong><br>ポケカ開封でキラ無敵！</div>
+        <div class="icon-item">🎮 <strong>スイッチ野球</strong><br>連打でバット超強化！</div>
+      </div>
+      <button id="btn-start" class="big-cta" type="button">🏃 あそぶ！（スタート）</button>
+    </div>
+  </div>
+
+  <!-- Victory Screen -->
+  <div id="victory-screen" class="screen-modal hidden">
+    <div class="modal-card">
+      <div class="title-badge">🏆 オール・ドリームズ 大勝利！！</div>
+      <h1 class="game-title">どでかホームラン！<br>みんな大笑い！！</h1>
+      <div class="ending-quotes">
+        👩 <strong>ママ（ユウカ）</strong>：「もうっ、ミオにはかなわないなぁ！ナイスホームラン！」<br>
+        👨 <strong>パパ（ヒロ）</strong>：「よし、今日はがまんなし！みんなでたいやき食べに行こう！」<br>
+        ⚾ <strong>オール・ドリームズ</strong>：「ミオ！サイコー！！また明日もやろうぜ！」
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">🐟 たいやき<div class="stat-num" id="end-taiyaki">0</div></div>
+        <div class="stat-box">✨ キラポケカ<div class="stat-num" id="end-cards">0</div></div>
+        <div class="stat-box">⚾ 最長飛距離<div class="stat-num" id="end-dist">0m</div></div>
+      </div>
+      <button id="btn-replay" class="big-cta" type="button">🔄 もう一回あそぶ！</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* =====================================================================
+       1. WEB AUDIO SYNTH (Japanese Matsuri BGM + Cartoon SFX)
+       ===================================================================== */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      tone(freq, dur = 0.12, type = 'triangle', vol = 0.12, slideTo = null) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+
+      playJump() {
+        this.tone(320, 0.14, 'sine', 0.14, 680);
+      }
+
+      playSnack() {
+        this.tone(523, 0.08, 'triangle', 0.14);
+        setTimeout(() => this.tone(659, 0.08, 'triangle', 0.14), 70);
+        setTimeout(() => this.tone(784, 0.14, 'triangle', 0.16), 140);
+      }
+
+      playPackRip() {
+        this.tone(240, 0.1, 'sawtooth', 0.12, 900);
+        setTimeout(() => this.tone(880, 0.12, 'triangle', 0.15), 110);
+        setTimeout(() => this.tone(1174, 0.22, 'triangle', 0.16), 210);
+        setTimeout(() => this.tone(1568, 0.3, 'sine', 0.15), 320);
+      }
+
+      playBonk() {
+        this.tone(220, 0.18, 'sawtooth', 0.14, 95);
+        setTimeout(() => this.tone(150, 0.14, 'square', 0.08, 260), 90);
+      }
+
+      playGamanBurst() {
+        [392, 523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => this.tone(f, 0.16, 'square', 0.1), i * 55);
+        });
+      }
+
+      playSwitchBeep(step = 0) {
+        this.tone(600 + step * 75, 0.07, 'square', 0.09);
+      }
+
+      playHomeRun() {
+        this.tone(1200, 0.07, 'square', 0.18, 2200);
+        setTimeout(() => this.tone(523, 0.12, 'triangle', 0.16), 90);
+        setTimeout(() => this.tone(659, 0.12, 'triangle', 0.16), 180);
+        setTimeout(() => this.tone(784, 0.14, 'triangle', 0.16), 270);
+        setTimeout(() => this.tone(1046, 0.38, 'triangle', 0.18), 370);
+      }
+
+      playFoul() {
+        this.tone(300, 0.15, 'sawtooth', 0.1, 180);
+      }
+
+      startBGM() {
+        if (this.bgmTimer) return;
+        // Upbeat Japanese Yo-scale cheerful melody
+        const notes = [523, 587, 659, 784, 659, 587, 523, 392, 523, 659, 784, 880, 784, 659, 587, 523];
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.ctx || document.hidden) return;
+          const n = notes[this.bgmStep % notes.length];
+          this.tone(n, 0.14, 'triangle', 0.038);
+          if (this.bgmStep % 4 === 0) {
+            this.tone(n / 2, 0.16, 'sine', 0.04);
+          }
+          this.bgmStep++;
+        }, 240);
+      }
+    }
+    const sfx = new SoundEngine();
+
+    /* =====================================================================
+       2. THREE.JS SCENE & MOBILE-FIRST RENDERER
+       ===================================================================== */
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7cc8ff);
+    scene.fog = new THREE.Fog(0x9bd8ff, 38, 125);
+
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 220);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    wrap.appendChild(renderer.domElement);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x60a5fa, 0.95);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff6d6, 1.15);
+    sunLight.position.set(18, 34, 22);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -35;
+    sunLight.shadow.camera.right = 35;
+    sunLight.shadow.camera.top = 45;
+    sunLight.shadow.camera.bottom = -45;
+    scene.add(sunLight);
+
+    function updateCameraAspect() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      // Portrait mobile gets slightly wider FOV so Shoutengai shops on both sides are visible!
+      camera.fov = h > w ? 66 : 52;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    updateCameraAspect();
+    window.addEventListener('resize', updateCameraAspect);
+
+    /* =====================================================================
+       3. TEXTURE & 3D BUILDER HELPERS
+       ===================================================================== */
+    function makeSignTexture(text, bg = '#ef4444', fg = '#ffffff', sub = '') {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 192;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, c.width - 14, c.height - 14);
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 58px "M PLUS Rounded 1c", sans-serif';
+      ctx.fillText(text, c.width / 2, sub ? 78 : 96);
+      if (sub) {
+        ctx.font = '800 32px "M PLUS Rounded 1c", sans-serif';
+        ctx.fillStyle = '#fef08a';
+        ctx.fillText(sub, c.width / 2, 140);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeFloatingLabel(text, bg = '#fffdf5', fg = '#111827') {
+      const c = document.createElement('canvas');
+      c.width = 384;
+      c.height = 96;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.roundRect(8, 8, 368, 80, 32);
+      ctx.fill();
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.font = '900 34px "M PLUS Rounded 1c", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 192, 50);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(3.4, 0.85, 1);
+      return sp;
+    }
+
+    function createHuman(opts = {}) {
+      const g = new THREE.Group();
+      const skin = new THREE.MeshStandardMaterial({ color: opts.skin || 0xffdbac });
+      const shirt = new THREE.MeshStandardMaterial({ color: opts.shirt || 0x2563eb });
+      const pants = new THREE.MeshStandardMaterial({ color: opts.pants || 0x1e293b });
+      const hair = new THREE.MeshStandardMaterial({ color: opts.hair || 0x1f1916 });
+      const scale = opts.scale || 1;
+
+      // Legs
+      const legGeo = new THREE.CapsuleGeometry(0.14, 0.36, 4, 8);
+      const legL = new THREE.Mesh(legGeo, pants);
+      legL.position.set(-0.18, 0.36, 0);
+      legL.castShadow = true;
+      const legR = new THREE.Mesh(legGeo, pants);
+      legR.position.set(0.18, 0.36, 0);
+      legR.castShadow = true;
+      g.add(legL, legR);
+
+      // Torso
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.78, 0.44), shirt);
+      body.position.y = 0.96;
+      body.castShadow = true;
+      g.add(body);
+
+      // Arms
+      const armGeo = new THREE.CapsuleGeometry(0.11, 0.38, 4, 8);
+      const armL = new THREE.Mesh(armGeo, shirt);
+      armL.position.set(-0.46, 0.98, 0);
+      const armR = new THREE.Mesh(armGeo, shirt);
+      armR.position.set(0.46, 0.98, 0);
+      g.add(armL, armR);
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), skin);
+      head.position.y = 1.66;
+      head.castShadow = true;
+      g.add(head);
+
+      // Eyes
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), eyeMat);
+      eyeL.position.set(-0.12, 1.68, 0.32);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), eyeMat);
+      eyeR.position.set(0.12, 1.68, 0.32);
+      g.add(eyeL, eyeR);
+
+      // Rosy cheeks
+      const cheekMat = new THREE.MeshBasicMaterial({ color: 0xff8fab });
+      const cL = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), cheekMat);
+      cL.position.set(-0.22, 1.6, 0.28);
+      const cR = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), cheekMat);
+      cR.position.set(0.22, 1.6, 0.28);
+      g.add(cL, cR);
+
+      // Hair dome
+      const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hair);
+      hairMesh.position.y = 1.72;
+      g.add(hairMesh);
+
+      if (opts.capColor) {
+        const capMat = new THREE.MeshStandardMaterial({ color: opts.capColor });
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.39, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.48), capMat);
+        cap.position.y = 1.74;
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.34), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+        brim.position.set(0, 1.74, opts.capBackwards ? -0.34 : 0.34);
+        g.add(cap, brim);
+      }
+
+      if (opts.bun) {
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), hair);
+        bun.position.set(0, 2.1, -0.15);
+        g.add(bun);
+      }
+
+      if (opts.apron) {
+        const apron = new THREE.Mesh(
+          new THREE.BoxGeometry(0.62, 0.65, 0.08),
+          new THREE.MeshStandardMaterial({ color: opts.apron })
+        );
+        apron.position.set(0, 0.88, 0.24);
+        g.add(apron);
+      }
+
+      if (opts.tie) {
+        const tie = new THREE.Mesh(
+          new THREE.BoxGeometry(0.11, 0.45, 0.06),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+        );
+        tie.position.set(0, 0.98, 0.24);
+        g.add(tie);
+      }
+
+      if (opts.backpack) {
+        const pack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.54, 0.26),
+          new THREE.MeshStandardMaterial({ color: 0xef4444 })
+        );
+        pack.position.set(0, 0.98, -0.32);
+        g.add(pack);
+      }
+
+      if (opts.bat) {
+        const batGroup = new THREE.Group();
+        const batMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.04, 1.35, 10),
+          new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 })
+        );
+        batMesh.position.y = 0.65;
+        batGroup.add(batMesh);
+        batGroup.position.set(0.55, 0.92, 0.12);
+        batGroup.rotation.z = -0.5;
+        g.add(batGroup);
+        g.userData.batGroup = batGroup;
+        g.userData.batMesh = batMesh;
+      }
+
+      if (opts.megaphone) {
+        const mega = new THREE.Mesh(
+          new THREE.ConeGeometry(0.24, 0.5, 12),
+          new THREE.MeshStandardMaterial({ color: 0xff3355 })
+        );
+        mega.rotation.x = -Math.PI / 2;
+        mega.position.set(0.5, 1.15, 0.45);
+        g.add(mega);
+      }
+
+      g.scale.setScalar(scale);
+      g.userData.legL = legL;
+      g.userData.legR = legR;
+      g.userData.armL = armL;
+      g.userData.armR = armR;
+      return g;
+    }
+
+    /* =====================================================================
+       4. BUILD TOKYO SHOUTENGAI + ALL DREAMS BASEBALL FIELD
+       ===================================================================== */
+    // Ground
+    const streetGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 96),
+      new THREE.MeshStandardMaterial({ color: 0xe7dfd5, roughness: 0.92 })
+    );
+    streetGround.rotation.x = -Math.PI / 2;
+    streetGround.position.set(0, 0, -10);
+    streetGround.receiveShadow = true;
+    scene.add(streetGround);
+
+    // Colorful Shoutengai tile center runner
+    const centerStrip = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.6, 66),
+      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 })
+    );
+    centerStrip.rotation.x = -Math.PI / 2;
+    centerStrip.position.set(0, 0.015, -3);
+    centerStrip.receiveShadow = true;
+    scene.add(centerStrip);
+
+    // Shoutengai Arches & Glowing Lanterns
+    const archMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.25, roughness: 0.5 });
+    const lanternMatRed = new THREE.MeshStandardMaterial({ color: 0xff3355, emissive: 0x991b1b, emissiveIntensity: 0.45 });
+    const lanternMatGold = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.4 });
+    const lanterns = [];
+
+    for (let z = 22; z >= -30; z -= 10.4) {
+      const arch = new THREE.Group();
+      const colGeo = new THREE.CylinderGeometry(0.18, 0.22, 6.2, 8);
+      const colL = new THREE.Mesh(colGeo, archMat);
+      colL.position.set(-8.6, 3.1, z);
+      const colR = new THREE.Mesh(colGeo, archMat);
+      colR.position.set(8.6, 3.1, z);
+      const beam = new THREE.Mesh(new THREE.TorusGeometry(8.6, 0.22, 8, 24, Math.PI), archMat);
+      beam.position.set(0, 6.2, z);
+      arch.add(colL, colR, beam);
+
+      for (let lx = -5; lx <= 5; lx += 2.5) {
+        const lan = new THREE.Mesh(
+          new THREE.SphereGeometry(0.36, 10, 10),
+          Math.abs(lx) === 2.5 ? lanternMatGold : lanternMatRed
+        );
+        lan.scale.set(0.85, 1.25, 0.85);
+        lan.position.set(lx, 5.7 + Math.cos((lx / 8.6) * 1.4) * 1.9, z);
+        arch.add(lan);
+        lanterns.push(lan);
+      }
+      scene.add(arch);
+    }
+
+    // Entrance Banner at Start
+    const entranceSign = new THREE.Mesh(
+      new THREE.BoxGeometry(11.5, 2.2, 0.35),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture('にぎやか東京 商店街', '#dc2626', '#ffffff', 'ミオくん大かんげい！') })
+    );
+    entranceSign.position.set(0, 7.6, 22);
+    scene.add(entranceSign);
+
+    // Tokyo Tower in the distant background!
+    const tower = new THREE.Group();
+    const towerRed = new THREE.MeshStandardMaterial({ color: 0xef4444 });
+    const towerWhite = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    const tParts = [
+      { y: 6, r1: 4.2, r2: 2.8, h: 12, m: towerRed },
+      { y: 15, r1: 2.8, r2: 2.0, h: 6, m: towerWhite },
+      { y: 22, r1: 2.0, r2: 1.3, h: 8, m: towerRed },
+      { y: 28, r1: 1.3, r2: 0.8, h: 4, m: towerWhite },
+      { y: 34, r1: 0.8, r2: 0.15, h: 9, m: towerRed }
+    ];
+    tParts.forEach((p) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(p.r2, p.r1, p.h, 4), p.m);
+      m.position.y = p.y;
+      m.rotation.y = Math.PI / 4;
+      tower.add(m);
+    });
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.6, 5.2), towerWhite);
+    deck.position.y = 14;
+    tower.add(deck);
+    tower.position.set(16, 0, -92);
+    scene.add(tower);
+
+    // Fluffy Anime Clouds
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    for (let i = 0; i < 12; i++) {
+      const c = new THREE.Group();
+      for (let j = 0; j < 3; j++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(2.4 + (j === 1 ? 1 : 0), 10, 10), cloudMat);
+        puff.position.set((j - 1) * 2.3, j === 1 ? 0.7 : 0, 0);
+        c.add(puff);
+      }
+      c.position.set((i % 2 === 0 ? -1 : 1) * (16 + Math.random() * 24), 22 + Math.random() * 10, 20 - i * 10);
+      scene.add(c);
+    }
+
+    /* =====================================================================
+       5. INTERACTIVE SHOPS & SWITCH SPOTS
+       ===================================================================== */
+    const shops = [];
+
+    function addShop(cfg) {
+      const g = new THREE.Group();
+      const wall = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, 5.2, 6.2),
+        new THREE.MeshStandardMaterial({ color: cfg.wallColor })
+      );
+      wall.position.y = 2.6;
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      g.add(wall);
+
+      const awning = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 0.45, 5.8),
+        new THREE.MeshStandardMaterial({ color: cfg.awningColor })
+      );
+      const faceDir = cfg.x < 0 ? 1 : -1;
+      awning.position.set(faceDir * 3.3, 3.4, 0);
+      awning.rotation.z = faceDir * -0.25;
+      g.add(awning);
+
+      // Shop Sign
+      const sign = new THREE.Mesh(
+        new THREE.BoxGeometry(0.25, 1.55, 4.8),
+        new THREE.MeshStandardMaterial({ map: makeSignTexture(cfg.signTitle, cfg.signBg, '#ffffff', cfg.signSub) })
+      );
+      sign.position.set(faceDir * 2.95, 4.45, 0);
+      g.add(sign);
+
+      // Pokemon Center Pokeball Roof Emblem!
+      if (cfg.isPokecenter) {
+        const pb = new THREE.Group();
+        const topHalf = new THREE.Mesh(
+          new THREE.SphereGeometry(1.3, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: 0xef4444 })
+        );
+        const botHalf = new THREE.Mesh(
+          new THREE.SphereGeometry(1.3, 16, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: 0xffffff })
+        );
+        const band = new THREE.Mesh(
+          new THREE.TorusGeometry(1.3, 0.14, 8, 24),
+          new THREE.MeshStandardMaterial({ color: 0x111827 })
+        );
+        band.rotation.x = Math.PI / 2;
+        pb.add(topHalf, botHalf, band);
+        pb.position.set(0, 6.6, 0);
+        g.add(pb);
+        g.userData.pokeball = pb;
+      }
+
+      // Friendly Shopkeeper standing outside waving!
+      const owner = createHuman({
+        shirt: cfg.ownerShirt,
+        apron: cfg.ownerApron,
+        bun: cfg.ownerBun,
+        scale: 0.96
+      });
+      owner.position.set(faceDir * 3.6, 0, 0);
+      owner.rotation.y = faceDir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      g.add(owner);
+
+      // Glowing interaction ring on the street
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(1.15, 1.6, 24),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(faceDir * 4.5, 0.04, 0);
+      g.add(ring);
+
+      const label = makeFloatingLabel(cfg.floatingLabel, '#fff7c2', '#111827');
+      label.position.set(faceDir * 4.0, 2.95, 0);
+      g.add(label);
+
+      g.position.set(cfg.x, 0, cfg.z);
+      scene.add(g);
+
+      shops.push({
+        ...cfg,
+        group: g,
+        owner,
+        ring,
+        label,
+        interactPos: new THREE.Vector3(cfg.x + faceDir * 4.5, 0, cfg.z),
+        visited: false,
+        cooldown: 0
+      });
+    }
+
+    // 5 Beloved Shops along the Shoutengai
+    addShop({
+      id: 'taiyaki',
+      x: -10.5,
+      z: 14,
+      wallColor: 0xfef3c7,
+      awningColor: 0xd97706,
+      signBg: '#b45309',
+      signTitle: '🐟 たいやき屋',
+      signSub: 'ミオくん大好物！',
+      floatingLabel: '🐟 たいやきタダ！',
+      ownerShirt: 0xf97316,
+      ownerApron: 0xffffff,
+      ownerBun: true,
+      speaker: 'たいやき おばちゃん',
+      line: 'あらミオくん！大好きなあんこマシマシたいやき、タダだよ〜！'
+    });
+
+    addShop({
+      id: 'dagashi',
+      x: 10.5,
+      z: 6,
+      wallColor: 0xffedd5,
+      awningColor: 0xef4444,
+      signBg: '#dc2626',
+      signTitle: '🍭 だがし屋',
+      signSub: 'うまい棒おまけ！',
+      floatingLabel: '🍭 だがしおまけ！',
+      ownerShirt: 0x16a34a,
+      ownerApron: 0x1e3a8a,
+      speaker: 'だがし おじちゃん',
+      line: 'ミオくん！うまい棒10本おまけだ！パパにも見せな〜！'
+    });
+
+    addShop({
+      id: 'manga',
+      x: -10.5,
+      z: -3,
+      wallColor: 0xe0f2fe,
+      awningColor: 0x2563eb,
+      signBg: '#1d4ed8',
+      signTitle: '📚 まんが本屋',
+      signSub: '野球マンガ最新かん！',
+      floatingLabel: '📚 マンガタダ読み！',
+      ownerShirt: 0x3b82f6,
+      ownerApron: 0xfef08a,
+      speaker: 'まんが 店長さん',
+      line: 'ミオくん！最新かんの野球マンガ、タダで読んでいきな〜！ドドーン！'
+    });
+
+    addShop({
+      id: 'takoyaki',
+      x: 10.5,
+      z: -12,
+      wallColor: 0xfee2e2,
+      awningColor: 0xb91c1c,
+      signBg: '#991b1b',
+      signTitle: '🐙 たこやき屋',
+      signSub: 'アツアツ特盛り！',
+      floatingLabel: '🐙 たこやきサービス！',
+      ownerShirt: 0x111827,
+      ownerApron: 0xef4444,
+      speaker: 'たこやき にいちゃん',
+      line: 'まいど！ミオくん特盛りサービス！ジャンプ力アップだぜ！'
+    });
+
+    addShop({
+      id: 'pokecenter',
+      x: -10.5,
+      z: -21,
+      wallColor: 0xffffff,
+      awningColor: 0xef4444,
+      signBg: '#ef4444',
+      signTitle: '✨ ポケセン出張所',
+      signSub: 'ポケカ1パックおまけ！',
+      floatingLabel: '✨ ポケカ開封！',
+      ownerShirt: 0xec4899,
+      ownerApron: 0xffffff,
+      ownerBun: true,
+      isPokecenter: true,
+      speaker: 'ポケセン おねえさん',
+      line: 'ミオくん！きょうは特別にポケカ1パックおまけだよ〜！'
+    });
+
+    // Secret Switch Baseball Nook
+    const switchSpots = [];
+    function addSwitchSpot(x, z) {
+      const g = new THREE.Group();
+      const bench = new THREE.Mesh(
+        new THREE.BoxGeometry(2.2, 0.65, 1.0),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b })
+      );
+      bench.position.y = 0.35;
+      const jcL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.52, 0.14), new THREE.MeshStandardMaterial({ color: 0x00c3e3 }));
+      jcL.position.set(-0.55, 1.15, 0);
+      const scr = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.52, 0.12), new THREE.MeshStandardMaterial({ color: 0x111827, emissive: 0x0ea5e9, emissiveIntensity: 0.45 }));
+      scr.position.set(0, 1.15, 0);
+      const jcR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.52, 0.14), new THREE.MeshStandardMaterial({ color: 0xff4554 }));
+      jcR.position.set(0.55, 1.15, 0);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(1.1, 1.5, 24),
+        new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.04;
+      const label = makeFloatingLabel('🎮 スイッチ野球！', '#e0f2fe', '#0f172a');
+      label.position.set(0, 2.35, 0);
+      g.add(bench, jcL, scr, jcR, ring, label);
+      g.position.set(x, 0, z);
+      scene.add(g);
+      switchSpots.push({ group: g, pos: new THREE.Vector3(x, 0, z), used: false, ring });
+    }
+    addSwitchSpot(5.8, -22);
+
+    // Shoutengai Cat that follows Mio-kun!
+    const cat = new THREE.Group();
+    const catBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.34, 0.65), new THREE.MeshStandardMaterial({ color: 0xfbbf24 }));
+    catBody.position.y = 0.25;
+    const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+    catHead.position.set(0, 0.48, 0.3);
+    const earGeo = new THREE.ConeGeometry(0.08, 0.16, 4);
+    const earL = new THREE.Mesh(earGeo, new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+    earL.position.set(-0.13, 0.7, 0.3);
+    const earR = new THREE.Mesh(earGeo, new THREE.MeshStandardMaterial({ color: 0x111827 }));
+    earR.position.set(0.13, 0.7, 0.3);
+    cat.add(catBody, catHead, earL, earR);
+    cat.position.set(-4.5, 0, 16);
+    scene.add(cat);
+
+    /* =====================================================================
+       6. ALL DREAMS BASEBALL GATE & STADIUM (z = -35 to -80)
+       ===================================================================== */
+    const gateGroup = new THREE.Group();
+    const gateBar = new THREE.Mesh(
+      new THREE.BoxGeometry(10.5, 0.9, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+    );
+    gateBar.position.set(0, 1.2, -33);
+    const gateSign = new THREE.Mesh(
+      new THREE.BoxGeometry(9.2, 2.1, 0.35),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture('⚾ オール・ドリームズ 球場', '#1d4ed8', '#ffffff', '⭐を4つ集めて入場！') })
+    );
+    gateSign.position.set(0, 5.2, -33);
+    const gatePillarL = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 5.5, 10), new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }));
+    gatePillarL.position.set(-5.2, 2.75, -33);
+    const gatePillarR = gatePillarL.clone();
+    gatePillarR.position.x = 5.2;
+    gateGroup.add(gateBar, gateSign, gatePillarL, gatePillarR);
+    scene.add(gateGroup);
+
+    // Baseball Field Grass & Diamond
+    const fieldGrass = new THREE.Mesh(
+      new THREE.CircleGeometry(34, 32),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.9 })
+    );
+    fieldGrass.rotation.x = -Math.PI / 2;
+    fieldGrass.position.set(0, 0.01, -60);
+    fieldGrass.receiveShadow = true;
+    scene.add(fieldGrass);
+
+    const infieldDirt = new THREE.Mesh(
+      new THREE.CircleGeometry(14, 24),
+      new THREE.MeshStandardMaterial({ color: 0xd6a76c, roughness: 0.95 })
+    );
+    infieldDirt.rotation.x = -Math.PI / 2;
+    infieldDirt.position.set(0, 0.03, -55);
+    scene.add(infieldDirt);
+
+    // Outfield Fence & ALL DREAMS Scoreboard
+    const fenceMat = new THREE.MeshStandardMaterial({ color: 0x1e40af });
+    for (let a = -1.1; a <= 1.1; a += 0.22) {
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.6, 0.4), fenceMat);
+      seg.position.set(Math.sin(a) * 29, 1.3, -55 - Math.cos(a) * 29);
+      seg.rotation.y = -a;
+      scene.add(seg);
+    }
+
+    const scoreboard = new THREE.Mesh(
+      new THREE.BoxGeometry(13, 4.2, 0.8),
+      new THREE.MeshStandardMaterial({ map: makeSignTexture('ALL DREAMS', '#0f172a', '#fde047', 'エース ミオくん登場！') })
+    );
+    scoreboard.position.set(0, 6.2, -84);
+    scene.add(scoreboard);
+
+    // Cheering All Dreams Teammates
+    const teammates = [];
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const idx = i % 3;
+      const mate = createHuman({
+        shirt: 0x1d4ed8,
+        pants: 0xffffff,
+        capColor: 0x1d4ed8,
+        scale: 0.85
+      });
+      mate.position.set(side * (9 + idx * 1.6), 0, -49 - idx * 2.2);
+      mate.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      scene.add(mate);
+      teammates.push(mate);
+    }
+
+    /* =====================================================================
+       7. CHARACTERS: MIO-KUN, MAMA YUUKA, PAPA HIRO & HOMEWORK AIRPLANES
+       ===================================================================== */
+    const mio = createHuman({
+      shirt: 0x1d4ed8,
+      pants: 0x1e293b,
+      capColor: 0xef4444,
+      capBackwards: true,
+      backpack: true,
+      bat: true,
+      scale: 0.86
+    });
+    mio.position.set(0, 0, 20);
+    scene.add(mio);
+
+    // Rainbow Aura ring around Mio when boosted
+    const mioAura = new THREE.Mesh(
+      new THREE.RingGeometry(0.8, 1.25, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
+    mioAura.rotation.x = -Math.PI / 2;
+    mioAura.position.y = 0.08;
+    mio.add(mioAura);
+
+    const mama = createHuman({
+      shirt: 0xec4899,
+      pants: 0x334155,
+      apron: 0xffffff,
+      bun: true,
+      megaphone: true,
+      scale: 1.06
+    });
+    mama.position.set(-4, 0, 2);
+    const mamaBubble = makeFloatingLabel('ママ：がまんしなさい！', '#ffe4e6', '#be123c');
+    mamaBubble.position.set(0, 2.9, 0);
+    mama.add(mamaBubble);
+    scene.add(mama);
+
+    const papa = createHuman({
+      shirt: 0xf8fafc,
+      pants: 0x1e293b,
+      tie: true,
+      scale: 1.12
+    });
+    papa.position.set(4.5, 0, -14);
+    const papaBubble = makeFloatingLabel('パパ：社会のルールだ！', '#e0e7ff', '#1e3a8a');
+    papaBubble.position.set(0, 3.0, 0);
+    papa.add(papaBubble);
+    scene.add(papa);
+
+    // Flying Homework Airplanes
+    const homeworkList = [];
+    function spawnHomework(fromPos, targetPos) {
+      const plane = new THREE.Mesh(
+        new THREE.ConeGeometry(0.42, 1.1, 4),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xef4444, emissiveIntensity: 0.25 })
+      );
+      plane.rotation.x = Math.PI / 2;
+      plane.position.copy(fromPos).add(new THREE.Vector3(0, 1.3, 0));
+      const dir = new THREE.Vector3().subVectors(targetPos, fromPos);
+      dir.y = 0;
+      dir.normalize();
+      scene.add(plane);
+      homeworkList.push({ mesh: plane, dir, life: 4.2, bounced: false });
+    }
+
+    // Confetti / Sparkle Particles
+    const particles = [];
+    function spawnBurst(pos, colorHex = 0xfde047, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const p = new THREE.Mesh(
+          new THREE.BoxGeometry(0.22, 0.22, 0.22),
+          new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? colorHex : 0xff3355 })
+        );
+        p.position.copy(pos).add(new THREE.Vector3(0, 1.0, 0));
+        const vel = new THREE.Vector3(
+          (Math.random() - 0.5) * 9,
+          3 + Math.random() * 6,
+          (Math.random() - 0.5) * 9
+        );
+        scene.add(p);
+        particles.push({ mesh: p, vel, life: 1.0 });
+      }
+    }
+
+    /* =====================================================================
+       8. GAME STATE & POKECA CARD POOL
+       ===================================================================== */
+    const POKE_CARDS = [
+      {
+        name: '⚡ ミオEX',
+        rarity: 'SAR キラ',
+        emoji: '⚡⚾',
+        bg: 'linear-gradient(135deg, #fef08a, #f9a8d4, #93c5fd)',
+        desc: '<strong>わざ：わくわくホームラン</strong><br>まぶしすぎてママとパパが6秒ストップ！バットもレインボー強化！'
+      },
+      {
+        name: '🔥 たいやきドラゴン',
+        rarity: 'UR キラ',
+        emoji: '🐟🔥',
+        bg: 'linear-gradient(135deg, #fde047, #fb923c, #f43f5e)',
+        desc: '<strong>わざ：あんこスーパーノヴァ</strong><br>たいやきの香りでみんな笑顔！ホームラン飛距離アップ！'
+      },
+      {
+        name: '🌟 オール・ドリームズ',
+        rarity: 'SAR キラ',
+        emoji: '🏆✨',
+        bg: 'linear-gradient(135deg, #a5f3fc, #c4b5fd, #fde047)',
+        desc: '<strong>わざ：みんなの応援パワー</strong><br>商店街とチームの声援で無敵オーラ発動！'
+      }
+    ];
+
+    const state = {
+      mode: 'title', // title | shoutengai | switch | pack | baseball | victory
+      stars: 0,
+      taiyaki: 0,
+      cards: 0,
+      gaman: 0, // 0..100
+      gateOpen: false,
+      velY: 0,
+      onGround: true,
+      // Buff timers
+      speedTimer: 0,
+      jumpTimer: 0,
+      mangaShieldTimer: 0,
+      gamanBurstTimer: 0,
+      papaFreezeTimer: 0,
+      mamaFreezeTimer: 0,
+      switchBoosted: false,
+      rainbowBat: false,
+      // Parent AI timers
+      homeworkTimer: 2.8,
+      hitCooldown: 0,
+      // Switch mini-game
+      switchProgress: 0,
+      // Baseball showdown
+      pitchIndex: 0,
+      pitchPhase: 'idle', // idle | pitching | flying | done
+      pitchProgress: 0,
+      bestDist: 0,
+      pitchBall: null,
+      pitchVel: new THREE.Vector3(),
+      // Controls
+      joyX: 0,
+      joyY: 0,
+      keys: {}
+    };
+
+    const PITCHES = [
+      {
+        title: '第1球！パパ（ヒロ）の「がまん剛速球」！',
+        color: 0xfacc15,
+        speed: 0.72,
+        sweetStart: 0.52,
+        sweetWidth: 0.24,
+        hitWord: 'がまんボール粉砕！！'
+      },
+      {
+        title: '第2球！ママ（ユウカ）の「宿題プリント魔球」！',
+        color: 0xffffff,
+        speed: 0.84,
+        sweetStart: 0.56,
+        sweetWidth: 0.22,
+        hitWord: '宿題バイバーイ！！'
+      },
+      {
+        title: '最終球！パパ＆ママ合体「早ね早おき超カーブ」！',
+        color: 0xff3355,
+        speed: 0.94,
+        sweetStart: 0.60,
+        sweetWidth: 0.20,
+        hitWord: 'どでかホームラン！！'
+      }
+    ];
+
+    /* =====================================================================
+       9. UI HELPERS
+       ===================================================================== */
+    const hudEl = document.getElementById('hud');
+    const touchEl = document.getElementById('touch-controls');
+    const starEl = document.getElementById('star-count');
+    const cardEl = document.getElementById('card-count');
+    const taiyakiEl = document.getElementById('taiyaki-count');
+    const gamanFillEl = document.getElementById('gaman-fill');
+    const missionEl = document.getElementById('mission-banner');
+    const phasePillEl = document.getElementById('phase-pill');
+    const buffRowEl = document.getElementById('buff-row');
+    const btnAction = document.getElementById('btn-action');
+    const btnGaman = document.getElementById('btn-gaman');
+    const speedlinesEl = document.getElementById('speedlines');
+
+    let dlgTimeout = null;
+    function showDialogue(speaker, text, dur = 3200) {
+      document.getElementById('dlg-speaker').textContent = speaker;
+      document.getElementById('dlg-text').textContent = text;
+      const box = document.getElementById('dialogue-box');
+      box.classList.add('show');
+      clearTimeout(dlgTimeout);
+      dlgTimeout = setTimeout(() => box.classList.remove('show'), dur);
+    }
+
+    function showSfxPop(text) {
+      const el = document.getElementById('sfx-pop');
+      el.textContent = text;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+
+    function updateHUD() {
+      starEl.textContent = state.stars;
+      cardEl.textContent = state.cards;
+      taiyakiEl.textContent = state.taiyaki;
+      gamanFillEl.style.width = `${Math.min(100, state.gaman)}%`;
+      gamanFillEl.classList.toggle('full', state.gaman >= 100);
+      btnGaman.classList.toggle('ready', state.gaman >= 100 && state.mode === 'shoutengai');
+
+      const buffs = [];
+      if (state.speedTimer > 0) buffs.push('🐟 たいやきターボ');
+      if (state.jumpTimer > 0) buffs.push('🐙 スーパー大ジャンプ');
+      if (state.mangaShieldTimer > 0) buffs.push('📚 マンガ宿題バリア');
+      if (state.gamanBurstTimer > 0) buffs.push('💥 わくわくダッシュ！');
+      if (state.rainbowBat) buffs.push('✨ キラバット強化');
+      if (state.switchBoosted) buffs.push('🎮 ミート超拡大');
+      buffRowEl.innerHTML = buffs.map((b) => `<span class="buff-chip">${b}</span>`).join('');
+
+      if (state.mode === 'shoutengai') {
+        if (!state.gateOpen) {
+          missionEl.textContent = `商店街のお店をまわって⭐を4つ集めよう！（あと ${Math.max(0, 4 - state.stars)} つ）`;
+        } else {
+          missionEl.textContent = '⚾ 野球場があいたよ！まっすぐ奥のゲートへダッシュ！';
+        }
+      }
+    }
+
+    function addStar(amount = 1) {
+      state.stars += amount;
+      if (state.stars >= 4 && !state.gateOpen) {
+        state.gateOpen = true;
+        gateBar.visible = false;
+        showSfxPop('⚾ 野球場オープン！！');
+        showDialogue('オール・ドリームズ', 'ミオー！ゲートがあいたぞ！早く打ってくれー！！', 3800);
+      }
+      updateHUD();
+    }
+
+    /* =====================================================================
+       10. INTERACTIONS: SHOPS, SWITCH, POKECA PACK, GAMAN BREAK
+       ===================================================================== */
+    function findNearestInteractable() {
+      let best = null;
+      let bestDist = 4.2;
+      for (const s of shops) {
+        const d = mio.position.distanceTo(s.interactPos);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { type: 'shop', obj: s };
+        }
+      }
+      for (const sw of switchSpots) {
+        if (sw.used) continue;
+        const d = mio.position.distanceTo(sw.pos);
+        if (d < bestDist) {
+          bestDist = d;
+          best = { type: 'switch', obj: sw };
+        }
+      }
+      return best;
+    }
+
+    function triggerShop(shop) {
+      if (shop.cooldown > 0) return;
+      shop.cooldown = 3.5;
+      const firstVisit = !shop.visited;
+      shop.visited = true;
+      sfx.playSnack();
+      spawnBurst(shop.interactPos, 0xfde047, 18);
+      showDialogue(shop.speaker, shop.line, 3600);
+
+      if (shop.id === 'taiyaki') {
+        state.taiyaki += 1;
+        state.speedTimer = 10;
+        showSfxPop('🐟 黄金たいやきターボ！');
+      } else if (shop.id === 'dagashi') {
+        state.papaFreezeTimer = 7;
+        showSfxPop('🍭 パパ足止め大成功！');
+        setTimeout(() => showDialogue('パパ（ヒロ）', 'おっ、なつかしい駄菓子だ…！1本ちょうだい！', 2800), 900);
+      } else if (shop.id === 'manga') {
+        state.mangaShieldTimer = 12;
+        showSfxPop('📚 ドドーン！マンガバリア！');
+      } else if (shop.id === 'takoyaki') {
+        state.jumpTimer = 11;
+        showSfxPop('🐙 アツアツ大ジャンプ！');
+      } else if (shop.id === 'pokecenter') {
+        openPackOverlay(firstVisit);
+        return;
+      }
+
+      if (firstVisit) addStar(1);
+      else updateHUD();
+    }
+
+    // Pokemon Card Pack Rip Overlay
+    let pendingPackStar = false;
+    const packOverlay = document.getElementById('pack-overlay');
+    const packClosed = document.getElementById('pack-closed');
+    const cardRevealed = document.getElementById('card-revealed');
+    const btnPackClose = document.getElementById('btn-pack-close');
+
+    function openPackOverlay(givesStar) {
+      state.mode = 'pack';
+      pendingPackStar = givesStar;
+      packClosed.style.display = 'flex';
+      cardRevealed.style.display = 'none';
+      btnPackClose.style.display = 'none';
+      document.getElementById('pack-prompt').innerHTML = '✨ ポケモンセンターのおまけパック！<br>タップでビリッと開封しよう！';
+      packOverlay.classList.add('show');
+    }
+
+    packClosed.addEventListener('click', () => {
+      sfx.playPackRip();
+      const card = POKE_CARDS[state.cards % POKE_CARDS.length];
+      state.cards += 1;
+      state.rainbowBat = true;
+      state.mamaFreezeTimer = 6.5;
+      state.papaFreezeTimer = 6.5;
+      if (mio.userData.batMesh) {
+        mio.userData.batMesh.material.color.setHex(0x22d3ee);
+        mio.userData.batMesh.material.emissive = new THREE.Color(0xf43f5e);
+        mio.userData.batMesh.material.emissiveIntensity = 0.5;
+      }
+
+      packClosed.style.display = 'none';
+      cardRevealed.style.background = card.bg;
+      document.getElementById('card-name').textContent = card.name;
+      document.getElementById('card-rarity').textContent = card.rarity;
+      document.getElementById('card-emoji').textContent = card.emoji;
+      document.getElementById('card-desc').innerHTML = card.desc;
+      cardRevealed.style.display = 'block';
+      btnPackClose.style.display = 'flex';
+      document.getElementById('pack-prompt').innerHTML = '🎉 キラカード大あたり！！ 🎉';
+    });
+
+    btnPackClose.addEventListener('click', () => {
+      packOverlay.classList.remove('show');
+      state.mode = 'shoutengai';
+      showSfxPop('✨ キラカードまぶしい！');
+      showDialogue('ママ＆パパ', 'うわっ、まぶしい！！それ超レアカードじゃない！？', 3200);
+      if (pendingPackStar) addStar(1);
+      else updateHUD();
+    });
+
+    // Secret Switch Baseball Mini-Game
+    const switchOverlay = document.getElementById('switch-overlay');
+    const switchFill = document.getElementById('switch-fill');
+    const btnSwitchMash = document.getElementById('btn-switch-mash');
+    let activeSwitchSpot = null;
+
+    function openSwitchGame(spot) {
+      activeSwitchSpot = spot;
+      state.mode = 'switch';
+      state.switchProgress = 0;
+      switchFill.style.width = '0%';
+      switchOverlay.classList.add('show');
+      showDialogue('ママ（ユウカ）', 'ピコーン！いまスイッチの音がしなかった！？', 2500);
+    }
+
+    function mashSwitch() {
+      if (state.mode !== 'switch') return;
+      state.switchProgress += 18;
+      sfx.playSwitchBeep(Math.floor(state.switchProgress / 18));
+      switchFill.style.width = `${Math.min(100, state.switchProgress)}%`;
+      if (state.switchProgress >= 100) {
+        switchOverlay.classList.remove('show');
+        state.mode = 'shoutengai';
+        if (activeSwitchSpot) activeSwitchSpot.used = true;
+        state.switchBoosted = true;
+        state.gamanBurstTimer = 5;
+        sfx.playGamanBurst();
+        showSfxPop('🎮 スイッチホームラン！');
+        showDialogue('ミオくん', 'やったー！ゲームでホームラン連打！バットが大きくなった気分！', 3400);
+        addStar(1);
+      }
+    }
+    btnSwitchMash.addEventListener('click', mashSwitch);
+
+    function triggerGamanBreak() {
+      if (state.gaman < 100 || state.mode !== 'shoutengai') return;
+      state.gaman = 0;
+      state.gamanBurstTimer = 6.0;
+      sfx.playGamanBurst();
+      spawnBurst(mio.position, 0xff3355, 24);
+      showSfxPop('💥 がまん大爆発！！');
+      showDialogue('ミオくん', 'もうがまんできないー！わくわくスーパーダッシュ！！', 3000);
+      // Push parents back comically
+      mama.position.z += 5;
+      papa.position.z -= 5;
+      state.mamaFreezeTimer = Math.max(state.mamaFreezeTimer, 3.5);
+      state.papaFreezeTimer = Math.max(state.papaFreezeTimer, 3.5);
+      updateHUD();
+    }
+
+    /* =====================================================================
+       11. ALL DREAMS BASEBALL SHOWDOWN
+       ===================================================================== */
+    const baseballHud = document.getElementById('baseball-hud');
+    const pitchTitleEl = document.getElementById('pitch-title');
+    const timingSweetEl = document.getElementById('timing-sweet');
+    const timingCursorEl = document.getElementById('timing-cursor');
+    const btnSwing = document.getElementById('btn-swing');
+
+    function startBaseballShowdown() {
+      state.mode = 'baseball';
+      state.pitchIndex = 0;
+      state.bestDist = 0;
+      touchEl.style.display = 'none';
+      baseballHud.classList.add('show');
+      btnSwing.classList.add('show');
+      phasePillEl.textContent = '⚾ オール・ドリームズ';
+      missionEl.textContent = 'タイミングよく「打つ！！」をタップして3本ホームランを打とう！';
+
+      // Position Mio at home plate & Parents on pitcher's mound
+      mio.position.set(-0.9, 0, -45);
+      mio.rotation.y = Math.PI;
+      papa.position.set(-1.1, 0, -57);
+      papa.rotation.y = 0;
+      mama.position.set(1.1, 0, -57);
+      mama.rotation.y = 0;
+
+      // Clear homework
+      homeworkList.forEach((h) => scene.remove(h.mesh));
+      homeworkList.length = 0;
+
+      showDialogue('オール・ドリームズ', 'ミオ！待ってたぞ！パパとママのがまん魔球をぶっ飛ばせ！', 3000);
+      setTimeout(launchNextPitch, 1400);
+    }
+
+    function launchNextPitch() {
+      if (state.mode !== 'baseball') return;
+      const p = PITCHES[state.pitchIndex];
+      const bonusWidth = (state.switchBoosted ? 0.12 : 0) + (state.rainbowBat ? 0.08 : 0);
+      const sw = Math.min(0.45, p.sweetWidth + bonusWidth);
+      const ss = Math.max(0.35, p.sweetStart - bonusWidth / 2);
+
+      pitchTitleEl.textContent = p.title;
+      timingSweetEl.style.left = `${ss * 100}%`;
+      timingSweetEl.style.width = `${sw * 100}%`;
+
+      if (state.pitchBall) scene.remove(state.pitchBall);
+      state.pitchBall = new THREE.Mesh(
+        new THREE.SphereGeometry(0.48, 16, 16),
+        new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.35 })
+      );
+      state.pitchBall.position.set(0, 1.4, -56.5);
+      scene.add(state.pitchBall);
+
+      state.pitchProgress = 0;
+      state.pitchPhase = 'pitching';
+      state.currentSweet = { start: ss, end: ss + sw };
+    }
+
+    function swingBat() {
+      if (state.mode !== 'baseball' || state.pitchPhase !== 'pitching') return;
+      // Animate bat swing
+      if (mio.userData.batGroup) {
+        mio.userData.batGroup.rotation.y = 2.4;
+        setTimeout(() => {
+          if (mio.userData.batGroup) mio.userData.batGroup.rotation.y = 0;
+        }, 260);
+      }
+
+      const inSweet =
+        state.pitchProgress >= state.currentSweet.start &&
+        state.pitchProgress <= state.currentSweet.end;
+
+      if (inSweet) {
+        const p = PITCHES[state.pitchIndex];
+        sfx.playHomeRun();
+        state.pitchPhase = 'flying';
+        const dist = 165 + state.pitchIndex * 140 + (state.rainbowBat ? 95 : 0) + Math.floor(Math.random() * 45);
+        state.bestDist = Math.max(state.bestDist, dist);
+        state.pitchVel.set((Math.random() - 0.5) * 6, 18, -42);
+
+        speedlinesEl.classList.add('active');
+        spawnBurst(new THREE.Vector3(0, 1.5, -45.5), 0xfde047, 28);
+        showSfxPop(`カキーーン！${dist}m！！`);
+        showDialogue('オール・ドリームズ', `${p.hitWord} 東京タワーまで飛んでったー！！`, 2600);
+
+        setTimeout(() => {
+          speedlinesEl.classList.remove('active');
+          state.pitchIndex += 1;
+          if (state.pitchIndex >= PITCHES.length) {
+            finishVictory();
+          } else {
+            launchNextPitch();
+          }
+        }, 2100);
+      } else {
+        sfx.playFoul();
+        state.pitchPhase = 'idle';
+        showSfxPop('ファウル！もう一回！');
+        showDialogue('オール・ドリームズ', 'ドンマイ！緑のゾーンで「打つ！！」をタップだ！', 2000);
+        setTimeout(launchNextPitch, 1100);
+      }
+    }
+
+    btnSwing.addEventListener('click', swingBat);
+
+    function finishVictory() {
+      state.mode = 'victory';
+      baseballHud.classList.remove('show');
+      btnSwing.classList.remove('show');
+      sfx.playHomeRun();
+      spawnBurst(new THREE.Vector3(0, 3, -46), 0xfde047, 40);
+
+      document.getElementById('end-taiyaki').textContent = state.taiyaki;
+      document.getElementById('end-cards').textContent = state.cards;
+      document.getElementById('end-dist').textContent = `${state.bestDist}m`;
+      document.getElementById('victory-screen').classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       12. INPUT HANDLING (Mobile Touch Joystick + Buttons + Keyboard)
+       ===================================================================== */
+    const joyZone = document.getElementById('joy-zone');
+    const joyKnob = document.getElementById('joy-knob');
+    let joyTouchId = null;
+    let joyOrigin = { x: 0, y: 0 };
+
+    joyZone.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      sfx.unlock();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      joyOrigin = { x: t.clientX, y: t.clientY };
+    }, { passive: false });
+
+    joyZone.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          const dx = t.clientX - joyOrigin.x;
+          const dy = t.clientY - joyOrigin.y;
+          const maxR = 44;
+          const dist = Math.hypot(dx, dy);
+          const clamped = Math.min(dist, maxR);
+          const ang = Math.atan2(dy, dx);
+          const nx = dist > 4 ? (Math.cos(ang) * clamped) / maxR : 0;
+          const ny = dist > 4 ? (Math.sin(ang) * clamped) / maxR : 0;
+          state.joyX = nx;
+          state.joyY = ny;
+          joyKnob.style.transform = `translate(${nx * 32}px, ${ny * 32}px)`;
+        }
+      }
+    }, { passive: false });
+
+    function resetJoy(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          joyTouchId = null;
+          state.joyX = 0;
+          state.joyY = 0;
+          joyKnob.style.transform = 'translate(0px, 0px)';
+        }
+      }
+    }
+    joyZone.addEventListener('touchend', resetJoy);
+    joyZone.addEventListener('touchcancel', resetJoy);
+
+    function doJump() {
+      sfx.unlock();
+      if (state.mode !== 'shoutengai' || !state.onGround) return;
+      state.velY = state.jumpTimer > 0 ? 12.2 : 8.5;
+      state.onGround = false;
+      sfx.playJump();
+    }
+
+    function doContextAction() {
+      sfx.unlock();
+      if (state.mode === 'baseball') {
+        swingBat();
+        return;
+      }
+      if (state.mode !== 'shoutengai') return;
+      const near = findNearestInteractable();
+      if (near) {
+        if (near.type === 'shop') triggerShop(near.obj);
+        else if (near.type === 'switch') openSwitchGame(near.obj);
+      } else {
+        // Quick hop dash forward!
+        doJump();
+      }
+    }
+
+    document.getElementById('btn-jump').addEventListener('click', doJump);
+    btnAction.addEventListener('click', doContextAction);
+    btnGaman.addEventListener('click', triggerGamanBreak);
+
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
+      sfx.unlock();
+      const m = sfx.toggleMute();
+      e.target.textContent = m ? '🔇 おとOFF' : '🔊 おとON';
+    });
+
+    window.addEventListener('keydown', (e) => {
+      state.keys[e.code] = true;
+      if (e.code === 'Space') {
+        if (state.mode === 'switch') mashSwitch();
+        else if (state.mode === 'baseball') swingBat();
+        else if (state.mode === 'shoutengai') doJump();
+      }
+      if (e.code === 'KeyE' || e.code === 'Enter') {
+        if (state.mode === 'shoutengai') doContextAction();
+      }
+      if (e.code === 'KeyQ' || e.code === 'ShiftLeft') {
+        triggerGamanBreak();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      state.keys[e.code] = false;
+    });
+
+    /* =====================================================================
+       13. START & RESET GAME
+       ===================================================================== */
+    function resetAndStart() {
+      sfx.unlock();
+      sfx.startBGM();
+      state.mode = 'shoutengai';
+      state.stars = 0;
+      state.taiyaki = 0;
+      state.cards = 0;
+      state.gaman = 0;
+      state.gateOpen = false;
+      state.speedTimer = 0;
+      state.jumpTimer = 0;
+      state.mangaShieldTimer = 0;
+      state.gamanBurstTimer = 0;
+      state.papaFreezeTimer = 0;
+      state.mamaFreezeTimer = 0;
+      state.switchBoosted = false;
+      state.rainbowBat = false;
+      state.hitCooldown = 0;
+
+      mio.position.set(0, 0, 20);
+      mio.rotation.y = Math.PI;
+      mama.position.set(-4, 0, 2);
+      papa.position.set(4.5, 0, -14);
+      gateBar.visible = true;
+
+      shops.forEach((s) => { s.visited = false; s.cooldown = 0; });
+      switchSpots.forEach((sw) => { sw.used = false; });
+      homeworkList.forEach((h) => scene.remove(h.mesh));
+      homeworkList.length = 0;
+
+      document.getElementById('title-screen').classList.add('hidden');
+      document.getElementById('victory-screen').classList.add('hidden');
+      hudEl.style.display = 'flex';
+      touchEl.style.display = 'block';
+      phasePillEl.textContent = '🏮 しょうてんがい';
+      updateHUD();
+      showDialogue('ミオくん', 'よし！たいやき食べて、ポケカ開けて、野球場へレッツゴー！', 3400);
+    }
+
+    document.getElementById('btn-start').addEventListener('click', resetAndStart);
+    document.getElementById('btn-replay').addEventListener('click', resetAndStart);
+
+    /* =====================================================================
+       14. MAIN ANIMATION LOOP
+       ===================================================================== */
+    const clock = new THREE.Clock();
+    const camTarget = new THREE.Vector3();
+    const camPosDesired = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Gentle ambient animations
+      lanterns.forEach((l, i) => {
+        l.position.x += Math.sin(t * 2 + i) * 0.0015;
+      });
+      shops.forEach((s, i) => {
+        if (s.cooldown > 0) s.cooldown -= dt;
+        s.owner.userData.armR.rotation.z = Math.sin(t * 6 + i) * 0.6 + 2.2;
+        s.ring.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.08);
+        if (s.group.userData.pokeball) {
+          s.group.userData.pokeball.rotation.y = t * 1.4;
+        }
+      });
+      teammates.forEach((m, i) => {
+        m.position.y = Math.abs(Math.sin(t * 5 + i)) * 0.35;
+      });
+
+      // Particles update
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt;
+        p.vel.y -= 14 * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+        p.mesh.rotation.x += 5 * dt;
+        p.mesh.rotation.y += 5 * dt;
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particles.splice(i, 1);
+        }
+      }
+
+      if (state.mode === 'shoutengai') {
+        // Timers
+        state.speedTimer = Math.max(0, state.speedTimer - dt);
+        state.jumpTimer = Math.max(0, state.jumpTimer - dt);
+        state.mangaShieldTimer = Math.max(0, state.mangaShieldTimer - dt);
+        state.gamanBurstTimer = Math.max(0, state.gamanBurstTimer - dt);
+        state.papaFreezeTimer = Math.max(0, state.papaFreezeTimer - dt);
+        state.mamaFreezeTimer = Math.max(0, state.mamaFreezeTimer - dt);
+        state.hitCooldown = Math.max(0, state.hitCooldown - dt);
+
+        const boosted = state.gamanBurstTimer > 0 || state.speedTimer > 0 || state.mangaShieldTimer > 0;
+        speedlinesEl.classList.toggle('active', state.gamanBurstTimer > 0 || state.mangaShieldTimer > 0);
+        mioAura.material.opacity = boosted ? 0.7 : 0;
+        mioAura.rotation.z = t * 4;
+
+        // Movement input (Joystick + Keyboard)
+        let ix = state.joyX;
+        let iy = state.joyY;
+        if (state.keys['ArrowLeft'] || state.keys['KeyA']) ix -= 1;
+        if (state.keys['ArrowRight'] || state.keys['KeyD']) ix += 1;
+        if (state.keys['ArrowUp'] || state.keys['KeyW']) iy -= 1;
+        if (state.keys['ArrowDown'] || state.keys['KeyS']) iy += 1;
+
+        const mag = Math.hypot(ix, iy);
+        if (mag > 1) { ix /= mag; iy /= mag; }
+
+        const speed = state.gamanBurstTimer > 0 ? 14.5 : (state.speedTimer > 0 ? 11.5 : 8.2);
+        mio.position.x += ix * speed * dt;
+        mio.position.z += iy * speed * dt;
+
+        // Bounds
+        mio.position.x = THREE.MathUtils.clamp(mio.position.x, -7.2, 7.2);
+        const minZ = state.gateOpen ? -40 : -31.5;
+        mio.position.z = THREE.MathUtils.clamp(mio.position.z, minZ, 24);
+
+        // Jump physics
+        if (!state.onGround) {
+          state.velY -= 24 * dt;
+          mio.position.y += state.velY * dt;
+          if (mio.position.y <= 0) {
+            mio.position.y = 0;
+            state.velY = 0;
+            state.onGround = true;
+          }
+        }
+
+        // Mio run animation
+        if (mag > 0.1) {
+          mio.rotation.y = Math.atan2(ix, iy);
+          const swing = Math.sin(t * 15) * 0.75;
+          mio.userData.legL.rotation.x = swing;
+          mio.userData.legR.rotation.x = -swing;
+          mio.userData.armL.rotation.x = -swing;
+          mio.userData.armR.rotation.x = swing;
+        } else {
+          mio.userData.legL.rotation.x *= 0.8;
+          mio.userData.legR.rotation.x *= 0.8;
+        }
+
+        // Shoutengai Cat follows Mio happily!
+        const catDist = cat.position.distanceTo(mio.position);
+        if (catDist > 2.4) {
+          cat.position.lerp(new THREE.Vector3(mio.position.x - 1.2, 0, mio.position.z + 1.5), dt * 2.5);
+          cat.lookAt(mio.position.x, 0.25, mio.position.z);
+        }
+
+        // Enter Baseball Field when gate is open!
+        if (state.gateOpen && mio.position.z < -34.5) {
+          startBaseballShowdown();
+        }
+
+        // Context button highlight + auto-trigger if stepping right onto shop ring
+        const near = findNearestInteractable();
+        if (near) {
+          btnAction.classList.add('highlight');
+          btnAction.innerHTML = near.type === 'switch' ? '🎮<br>スイッチ' : '💬<br>はなす！';
+          const d = near.type === 'shop'
+            ? mio.position.distanceTo(near.obj.interactPos)
+            : mio.position.distanceTo(near.obj.pos);
+          if (d < 1.55) {
+            if (near.type === 'shop' && near.obj.cooldown <= 0) triggerShop(near.obj);
+            else if (near.type === 'switch' && !near.obj.used) openSwitchGame(near.obj);
+          }
+        } else {
+          btnAction.classList.remove('highlight');
+          btnAction.innerHTML = '💨<br>ダッシュ';
+        }
+
+        // Parent Chase AI (Comedy Slapstick!)
+        function updateParent(parent, freezeTimer, baseSpeed, labelText) {
+          if (freezeTimer > 0) {
+            parent.rotation.y += 4 * dt; // Dizzy/amazed spin!
+            return;
+          }
+          const toMio = new THREE.Vector3().subVectors(mio.position, parent.position);
+          toMio.y = 0;
+          const dist = toMio.length();
+          if (dist > 1.2 && dist < 24) {
+            toMio.normalize();
+            parent.position.addScaledVector(toMio, baseSpeed * dt);
+            parent.rotation.y = Math.atan2(toMio.x, toMio.z);
+            const s = Math.sin(t * 10) * 0.5;
+            parent.userData.legL.rotation.x = s;
+            parent.userData.legR.rotation.x = -s;
+          }
+          if (dist < 1.45 && state.hitCooldown <= 0) {
+            if (state.gamanBurstTimer > 0) {
+              parent.position.addScaledVector(toMio.normalize(), -6);
+              showSfxPop('わわっ！はやーい！');
+            } else {
+              hitByGaman(labelText);
+            }
+          }
+        }
+
+        updateParent(mama, state.mamaFreezeTimer, 3.8, 'ママ：ミオ！がまんしなさい！');
+        updateParent(papa, state.papaFreezeTimer, 3.4, 'パパ：社会のルールだぞ！');
+
+        // Mama throws flying Homework Airplanes
+        state.homeworkTimer -= dt;
+        if (state.homeworkTimer <= 0 && state.mamaFreezeTimer <= 0) {
+          state.homeworkTimer = 3.8;
+          if (mama.position.distanceTo(mio.position) < 20) {
+            spawnHomework(mama.position, mio.position);
+          }
+        }
+
+        for (let i = homeworkList.length - 1; i >= 0; i--) {
+          const hw = homeworkList[i];
+          hw.life -= dt;
+          hw.mesh.position.addScaledVector(hw.dir, (hw.bounced ? 16 : 8.5) * dt);
+          hw.mesh.rotation.z += 6 * dt;
+          if (!hw.bounced && hw.mesh.position.distanceTo(new THREE.Vector3(mio.position.x, 1.0, mio.position.z)) < 1.35) {
+            if (state.mangaShieldTimer > 0 || state.gamanBurstTimer > 0) {
+              hw.bounced = true;
+              hw.dir.negate();
+              sfx.playJump();
+              showSfxPop('ドドーン！宿題反射！');
+              spawnBurst(hw.mesh.position, 0x38bdf8, 10);
+            } else if (mio.position.y < 1.1 && state.hitCooldown <= 0) {
+              hitByGaman('飛んできた「さんすうドリル」に当たった！');
+              hw.life = 0;
+            }
+          }
+          if (hw.life <= 0) {
+            scene.remove(hw.mesh);
+            homeworkList.splice(i, 1);
+          }
+        }
+
+        // Smooth mobile-friendly camera follow
+        const isPortrait = window.innerHeight > window.innerWidth;
+        camPosDesired.set(
+          mio.position.x * 0.65,
+          isPortrait ? 8.2 : 6.8,
+          mio.position.z + (isPortrait ? 12.2 : 10.2)
+        );
+        camera.position.lerp(camPosDesired, dt * 6);
+        camTarget.set(mio.position.x * 0.5, 1.6, mio.position.z - 4.5);
+        camera.lookAt(camTarget);
+      } else if (state.mode === 'baseball') {
+        // Dramatic behind-batter baseball camera
+        camera.position.lerp(new THREE.Vector3(0.4, 3.6, -39.2), dt * 5);
+        camera.lookAt(0, 1.7, -56);
+
+        if (state.pitchPhase === 'pitching' && state.pitchBall) {
+          const p = PITCHES[state.pitchIndex];
+          state.pitchProgress += p.speed * dt;
+          timingCursorEl.style.left = `${Math.min(100, state.pitchProgress * 100)}%`;
+
+          // Curveball wobble on pitch 3!
+          const curveX = state.pitchIndex === 2 ? Math.sin(state.pitchProgress * Math.PI) * 1.4 : 0;
+          state.pitchBall.position.set(
+            curveX,
+            1.4 + Math.sin(state.pitchProgress * Math.PI) * 0.8,
+            THREE.MathUtils.lerp(-56.5, -44.2, state.pitchProgress)
+          );
+          state.pitchBall.rotation.x += 12 * dt;
+
+          if (state.pitchProgress >= 1.0) {
+            sfx.playFoul();
+            state.pitchPhase = 'idle';
+            showSfxPop('ストライク！もう1球！');
+            setTimeout(launchNextPitch, 900);
+          }
+        } else if (state.pitchPhase === 'flying' && state.pitchBall) {
+          state.pitchVel.y -= 9.5 * dt;
+          state.pitchBall.position.addScaledVector(state.pitchVel, dt);
+          state.pitchBall.scale.setScalar(1.3);
+        }
+      } else {
+        // Gentle orbital camera on title/victory
+        camera.position.set(Math.sin(t * 0.28) * 7, 7.5, 29);
+        camera.lookAt(0, 2.5, 4);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    function hitByGaman(msg) {
+      state.hitCooldown = 1.6;
+      state.gaman = Math.min(100, state.gaman + 35);
+      sfx.playBonk();
+      spawnBurst(mio.position, 0xff3355, 10);
+      showDialogue('がまん注意報！', `${msg}（がまんメーターUP！）`, 2400);
+      if (state.gaman >= 100) {
+        showSfxPop('💢 がまんMAX！爆発ボタン！');
+      }
+      updateHUD();
+    }
+
+    animate();
+  </script>
+</body>
+</html>
